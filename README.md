@@ -6,6 +6,8 @@ Efectos audiovisuales reactivos al audio, creados por **Fereachlv** y validados 
 - **Ondas de Agua**: genera hasta ocho ondas de agua independientes a partir de ataques de kick o de un disparo manual.
 - **Pixel Tension**: convierte el video en pixel art durante subidas de energía musical. La pixelación también responde a subidas suaves, se sostiene durante el tramo y cede al entrar el golpe. [Guía](effects/Pixel%20Tension/LEEME.md) · [Descargar `.cwired`](effects/Pixel%20Tension/Pixel%20Tension.cwired?raw=true)
 
+**Ojos Abisales para ossia score** genera dos ojos bioluminiscentes con respuesta a graves y agudos y guías para mapping. El proyecto incluye salida Spout para llevar la textura a Arena. [Guía y archivos](effects/Ojos%20Abisales/LEEME.md)
+
 Los archivos `.wire` son editables. Los `.cwired` en [`effects/`](effects/) y en [Releases](https://github.com/jlozoya/resolume-wire-audio-effects/releases) están compilados y listos para instalar.
 
 ## Requisitos

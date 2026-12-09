@@ -1,0 +1,1062 @@
+{
+    "Document": {
+        "ObjectName": "Scenario::ScenarioDocumentModel",
+        "id": 1,
+        "BaseScenario": {
+            "ObjectName": "Scenario::BaseScenario",
+            "id": 0,
+            "Constraint": {
+                "ObjectName": "Scenario::IntervalModel",
+                "id": 0,
+                "Metadata": {
+                    "ScriptingName": "Ojos Abisales",
+                    "Comment": "",
+                    "Color": "Transparent1",
+                    "Label": "",
+                    "Touched": true
+                },
+                "Inlet": {
+                    "uuid": "a1574bb0-cbd4-4c7d-9417-0c25cfd1187b",
+                    "ObjectName": "Inlet",
+                    "id": 0,
+                    "Hidden": false,
+                    "Custom": "Audio In",
+                    "Exposed": "audio in"
+                },
+                "Outlet": {
+                    "uuid": "a1d97535-18ac-444a-8417-0cbc1692d897",
+                    "ObjectName": "Outlet",
+                    "id": 0,
+                    "Hidden": false,
+                    "Custom": "Audio Out",
+                    "Exposed": "audio out",
+                    "Address": "audio:/out/main",
+                    "GainInlet": {
+                        "uuid": "9a13fb32-269a-47bf-99a9-930188c1f19c",
+                        "ObjectName": "Inlet",
+                        "id": 10000,
+                        "Hidden": false,
+                        "Custom": "Gain",
+                        "Exposed": "gain",
+                        "Value": {},
+                        "Init": {},
+                        "Domain": {
+                            "Float": {
+                                "Min": 0,
+                                "Max": 1
+                            }
+                        }
+                    },
+                    "PanInlet": {
+                        "uuid": "9a13fb32-269a-47bf-99a9-930188c1f19c",
+                        "ObjectName": "Inlet",
+                        "id": 10001,
+                        "Hidden": false,
+                        "Custom": "Pan",
+                        "Exposed": "pan",
+                        "Value": {},
+                        "Init": {},
+                        "Domain": {}
+                    },
+                    "Gain": 1,
+                    "Pan": [
+                        1,
+                        1
+                    ],
+                    "Propagate": true
+                },
+                "Processes": [
+                    {
+                        "uuid": "de035912-5b03-49a8-bc4d-b2cba68e21d9",
+                        "ObjectName": "Scenario",
+                        "id": 1,
+                        "Metadata": {
+                            "ScriptingName": "Scenario.1",
+                            "Comment": "",
+                            "Color": "Transparent1",
+                            "Label": "",
+                            "Touched": false
+                        },
+                        "Duration": 11289600000,
+                        "Height": 1500,
+                        "StartOffset": 0,
+                        "LoopDuration": 11289600000,
+                        "Pos": [
+                            40,
+                            40
+                        ],
+                        "Size": [
+                            200,
+                            100
+                        ],
+                        "Loops": false,
+                        "FoldMode": 0,
+                        "Inlet": {
+                            "uuid": "a1574bb0-cbd4-4c7d-9417-0c25cfd1187b",
+                            "ObjectName": "Inlet",
+                            "id": 0,
+                            "Hidden": false,
+                            "Custom": "In",
+                            "Exposed": "in"
+                        },
+                        "Outlet": {
+                            "uuid": "a1d97535-18ac-444a-8417-0cbc1692d897",
+                            "ObjectName": "Outlet",
+                            "id": 0,
+                            "Hidden": false,
+                            "Custom": "Out",
+                            "Exposed": "out",
+                            "GainInlet": {
+                                "uuid": "9a13fb32-269a-47bf-99a9-930188c1f19c",
+                                "ObjectName": "Inlet",
+                                "id": 10000,
+                                "Hidden": false,
+                                "Custom": "Gain",
+                                "Exposed": "gain",
+                                "Value": {},
+                                "Init": {},
+                                "Domain": {
+                                    "Float": {
+                                        "Min": 0,
+                                        "Max": 1
+                                    }
+                                }
+                            },
+                            "PanInlet": {
+                                "uuid": "9a13fb32-269a-47bf-99a9-930188c1f19c",
+                                "ObjectName": "Inlet",
+                                "id": 10001,
+                                "Hidden": false,
+                                "Custom": "Pan",
+                                "Exposed": "pan",
+                                "Value": {},
+                                "Init": {},
+                                "Domain": {}
+                            },
+                            "Gain": 1,
+                            "Pan": [
+                                1,
+                                1
+                            ],
+                            "Propagate": true
+                        },
+                        "StartTimeNodeId": 0,
+                        "StartEventId": 0,
+                        "StartStateId": 0,
+                        "Exclusive": false,
+                        "TimeNodes": [
+                            {
+                                "ObjectName": "Scenario::TimeSyncModel",
+                                "id": 0,
+                                "Metadata": {
+                                    "ScriptingName": "Sync.start",
+                                    "Comment": "",
+                                    "Color": "Gray",
+                                    "Label": "",
+                                    "Touched": true
+                                },
+                                "Date": 0,
+                                "Events": [
+                                    0
+                                ],
+                                "MusicalSync": -1,
+                                "AutoTrigger": false,
+                                "Start": true,
+                                "Active": false,
+                                "Expression": " { true == false } "
+                            },
+                            {
+                                "ObjectName": "Scenario::TimeSyncModel",
+                                "id": 1,
+                                "Metadata": {
+                                    "ScriptingName": "Sync.rend_96",
+                                    "Comment": "",
+                                    "Color": "Gray",
+                                    "Label": "",
+                                    "Touched": true
+                                },
+                                "Date": 165030697,
+                                "Events": [
+                                    1
+                                ],
+                                "MusicalSync": -1,
+                                "AutoTrigger": false,
+                                "Start": false,
+                                "Active": false,
+                                "Expression": " { true == false } "
+                            },
+                            {
+                                "ObjectName": "Scenario::TimeSyncModel",
+                                "id": 2,
+                                "Metadata": {
+                                    "ScriptingName": "Sync.plow_30",
+                                    "Comment": "",
+                                    "Color": "Gray",
+                                    "Label": "",
+                                    "Touched": true
+                                },
+                                "Date": 7221030697,
+                                "Events": [
+                                    2
+                                ],
+                                "MusicalSync": -1,
+                                "AutoTrigger": false,
+                                "Start": false,
+                                "Active": false,
+                                "Expression": " { true == false } "
+                            }
+                        ],
+                        "Events": [
+                            {
+                                "ObjectName": "Scenario::EventModel",
+                                "id": 0,
+                                "Metadata": {
+                                    "ScriptingName": "Event.start",
+                                    "Comment": "",
+                                    "Color": "Emphasis4",
+                                    "Label": "",
+                                    "Touched": true
+                                },
+                                "TimeNode": 0,
+                                "States": [
+                                    0,
+                                    1
+                                ],
+                                "Condition": "",
+                                "Date": 0,
+                                "Offset": 0
+                            },
+                            {
+                                "ObjectName": "Scenario::EventModel",
+                                "id": 1,
+                                "Metadata": {
+                                    "ScriptingName": "Event.node_40",
+                                    "Comment": "",
+                                    "Color": "Emphasis4",
+                                    "Label": "",
+                                    "Touched": true
+                                },
+                                "TimeNode": 1,
+                                "States": [
+                                    2
+                                ],
+                                "Condition": "",
+                                "Date": 165030697,
+                                "Offset": 0
+                            },
+                            {
+                                "ObjectName": "Scenario::EventModel",
+                                "id": 2,
+                                "Metadata": {
+                                    "ScriptingName": "Event.rang_57",
+                                    "Comment": "",
+                                    "Color": "Emphasis4",
+                                    "Label": "",
+                                    "Touched": true
+                                },
+                                "TimeNode": 2,
+                                "States": [
+                                    3
+                                ],
+                                "Condition": "",
+                                "Date": 7221030697,
+                                "Offset": 0
+                            }
+                        ],
+                        "States": [
+                            {
+                                "ObjectName": "Scenario::StateModel",
+                                "id": 0,
+                                "Metadata": {
+                                    "ScriptingName": "State.start",
+                                    "Comment": "",
+                                    "Color": "Base1",
+                                    "Label": "",
+                                    "Touched": true
+                                },
+                                "Event": 0,
+                                "PreviousConstraint": null,
+                                "NextConstraint": null,
+                                "HeightPercentage": 0.02,
+                                "Messages": {
+                                    "Name": "",
+                                    "Accessors": [],
+                                    "Unit": "none",
+                                    "Previous": [],
+                                    "Following": [],
+                                    "User": null,
+                                    "Priorities": [
+                                        1,
+                                        2,
+                                        0
+                                    ]
+                                },
+                                "StateProcesses": []
+                            },
+                            {
+                                "ObjectName": "Scenario::StateModel",
+                                "id": 1,
+                                "Metadata": {
+                                    "ScriptingName": "State.digs_22",
+                                    "Comment": "",
+                                    "Color": "Base1",
+                                    "Label": "",
+                                    "Touched": true
+                                },
+                                "Event": 0,
+                                "PreviousConstraint": null,
+                                "NextConstraint": 1,
+                                "HeightPercentage": 0.050666666666666665,
+                                "Messages": {
+                                    "Name": "",
+                                    "Accessors": [],
+                                    "Unit": "none",
+                                    "Previous": [],
+                                    "Following": [],
+                                    "User": null,
+                                    "Priorities": [
+                                        1,
+                                        2,
+                                        0
+                                    ]
+                                },
+                                "StateProcesses": []
+                            },
+                            {
+                                "ObjectName": "Scenario::StateModel",
+                                "id": 2,
+                                "Metadata": {
+                                    "ScriptingName": "State.hens_22",
+                                    "Comment": "",
+                                    "Color": "Base1",
+                                    "Label": "",
+                                    "Touched": true
+                                },
+                                "Event": 1,
+                                "PreviousConstraint": 1,
+                                "NextConstraint": 2,
+                                "HeightPercentage": 0.050666666666666665,
+                                "Messages": {
+                                    "Name": "",
+                                    "Accessors": [],
+                                    "Unit": "none",
+                                    "Previous": [],
+                                    "Following": [],
+                                    "User": null,
+                                    "Priorities": [
+                                        1,
+                                        2,
+                                        0
+                                    ]
+                                },
+                                "StateProcesses": []
+                            },
+                            {
+                                "ObjectName": "Scenario::StateModel",
+                                "id": 3,
+                                "Metadata": {
+                                    "ScriptingName": "State.boos_41",
+                                    "Comment": "",
+                                    "Color": "Base1",
+                                    "Label": "",
+                                    "Touched": true
+                                },
+                                "Event": 2,
+                                "PreviousConstraint": 2,
+                                "NextConstraint": null,
+                                "HeightPercentage": 0.050666666666666665,
+                                "Messages": {
+                                    "Name": "",
+                                    "Accessors": [],
+                                    "Unit": "none",
+                                    "Previous": [],
+                                    "Following": [],
+                                    "User": null,
+                                    "Priorities": [
+                                        1,
+                                        2,
+                                        0
+                                    ]
+                                },
+                                "StateProcesses": []
+                            }
+                        ],
+                        "Constraints": [
+                            {
+                                "ObjectName": "Scenario::IntervalModel",
+                                "id": 1,
+                                "Metadata": {
+                                    "ScriptingName": "Interval.taut_42",
+                                    "Comment": "",
+                                    "Color": "Transparent1",
+                                    "Label": "",
+                                    "Touched": true
+                                },
+                                "Inlet": {
+                                    "uuid": "a1574bb0-cbd4-4c7d-9417-0c25cfd1187b",
+                                    "ObjectName": "Inlet",
+                                    "id": 0,
+                                    "Hidden": false,
+                                    "Custom": "Audio In",
+                                    "Exposed": "audio in"
+                                },
+                                "Outlet": {
+                                    "uuid": "a1d97535-18ac-444a-8417-0cbc1692d897",
+                                    "ObjectName": "Outlet",
+                                    "id": 0,
+                                    "Hidden": false,
+                                    "Custom": "Audio Out",
+                                    "Exposed": "audio out",
+                                    "GainInlet": {
+                                        "uuid": "9a13fb32-269a-47bf-99a9-930188c1f19c",
+                                        "ObjectName": "Inlet",
+                                        "id": 10000,
+                                        "Hidden": false,
+                                        "Custom": "Gain",
+                                        "Exposed": "gain",
+                                        "Value": {},
+                                        "Init": {},
+                                        "Domain": {
+                                            "Float": {
+                                                "Min": 0,
+                                                "Max": 1
+                                            }
+                                        }
+                                    },
+                                    "PanInlet": {
+                                        "uuid": "9a13fb32-269a-47bf-99a9-930188c1f19c",
+                                        "ObjectName": "Inlet",
+                                        "id": 10001,
+                                        "Hidden": false,
+                                        "Custom": "Pan",
+                                        "Exposed": "pan",
+                                        "Value": {},
+                                        "Init": {},
+                                        "Domain": {}
+                                    },
+                                    "Gain": 1,
+                                    "Pan": [
+                                        1,
+                                        1
+                                    ],
+                                    "Propagate": true
+                                },
+                                "Processes": [],
+                                "SmallViewRack": [],
+                                "FullViewRack": [],
+                                "DefaultDuration": 165030697,
+                                "MinDuration": 165030697,
+                                "MaxDuration": 165030697,
+                                "GuiDuration": 181533766,
+                                "Speed": 1,
+                                "Rigidity": true,
+                                "MinNull": false,
+                                "MaxInf": false,
+                                "Signatures": [],
+                                "StartState": 1,
+                                "EndState": 2,
+                                "StartDate": 0,
+                                "HeightPercentage": 0.050666666666666665,
+                                "NodalSlotHeight": 100,
+                                "QuantizationRate": -1,
+                                "Zoom": -1,
+                                "Center": 0,
+                                "ViewMode": 0,
+                                "SmallViewShown": false,
+                                "HasSignature": false
+                            },
+                            {
+                                "ObjectName": "Scenario::IntervalModel",
+                                "id": 2,
+                                "Metadata": {
+                                    "ScriptingName": "OjosAbisales",
+                                    "Comment": "",
+                                    "Color": "Transparent1",
+                                    "Label": "",
+                                    "Touched": true
+                                },
+                                "Inlet": {
+                                    "uuid": "a1574bb0-cbd4-4c7d-9417-0c25cfd1187b",
+                                    "ObjectName": "Inlet",
+                                    "id": 0,
+                                    "Hidden": false,
+                                    "Custom": "Audio In",
+                                    "Exposed": "audio in"
+                                },
+                                "Outlet": {
+                                    "uuid": "a1d97535-18ac-444a-8417-0cbc1692d897",
+                                    "ObjectName": "Outlet",
+                                    "id": 0,
+                                    "Hidden": false,
+                                    "Custom": "Audio Out",
+                                    "Exposed": "audio out",
+                                    "GainInlet": {
+                                        "uuid": "9a13fb32-269a-47bf-99a9-930188c1f19c",
+                                        "ObjectName": "Inlet",
+                                        "id": 10000,
+                                        "Hidden": false,
+                                        "Custom": "Gain",
+                                        "Exposed": "gain",
+                                        "Value": {},
+                                        "Init": {},
+                                        "Domain": {
+                                            "Float": {
+                                                "Min": 0,
+                                                "Max": 1
+                                            }
+                                        }
+                                    },
+                                    "PanInlet": {
+                                        "uuid": "9a13fb32-269a-47bf-99a9-930188c1f19c",
+                                        "ObjectName": "Inlet",
+                                        "id": 10001,
+                                        "Hidden": false,
+                                        "Custom": "Pan",
+                                        "Exposed": "pan",
+                                        "Value": {},
+                                        "Init": {},
+                                        "Domain": {}
+                                    },
+                                    "Gain": 1,
+                                    "Pan": [
+                                        1,
+                                        1
+                                    ],
+                                    "Propagate": true
+                                },
+                                "Processes": [
+                                    {
+                                        "uuid": "74ca45ff-92c9-44a0-8f1a-754dea05ee1b",
+                                        "ObjectName": "gfxProcess",
+                                        "id": 1,
+                                        "Metadata": {
+                                            "ScriptingName": "OjosAbisales",
+                                            "Comment": "",
+                                            "Color": "Transparent1",
+                                            "Label": "",
+                                            "Touched": true
+                                        },
+                                        "Duration": 7056000000,
+                                        "Height": 300,
+                                        "StartOffset": 0,
+                                        "LoopDuration": 7056000000,
+                                        "Pos": [
+                                            40,
+                                            40
+                                        ],
+                                        "Size": [
+                                            296,
+                                            175
+                                        ],
+                                        "Loops": false,
+                                        "FoldMode": 0,
+                                        "Vertex": "",
+                                        "Fragment": "/*{\n  \"ISFVSN\": \"2\",\n  \"CREDIT\": \"Fereachlv\",\n  \"DESCRIPTION\": \"Ojos bioluminiscentes con controles para audio y mapping.\",\n  \"CATEGORIES\": [\"Generator\"],\n  \"ALPHA\": \"premultiplied\",\n  \"PASSES\": [\n    {\"TARGET\":\"envelope\",\"WIDTH\":\"1\",\"HEIGHT\":\"1\",\"PERSISTENT\":true,\"FLOAT\":true},\n    {}\n  ],\n  \"INPUTS\": [\n    {\"NAME\":\"spectrum\",\"LABEL\":\"Entrada de audio\",\"TYPE\":\"audioFFT\",\"MAX\":512},\n    {\"NAME\":\"audioGain\",\"LABEL\":\"Sensibilidad\",\"TYPE\":\"float\",\"DEFAULT\":16,\"MIN\":1,\"MAX\":64},\n    {\"NAME\":\"audioMix\",\"LABEL\":\"Respuesta al audio\",\"TYPE\":\"float\",\"DEFAULT\":0.85,\"MIN\":0,\"MAX\":1},\n    {\"NAME\":\"testPulse\",\"LABEL\":\"Prueba manual\",\"TYPE\":\"float\",\"DEFAULT\":0,\"MIN\":0,\"MAX\":1},\n    {\"NAME\":\"pupilSize\",\"LABEL\":\"Tamaño de pupila\",\"TYPE\":\"float\",\"DEFAULT\":0.48,\"MIN\":0,\"MAX\":1},\n    {\"NAME\":\"gazeX\",\"LABEL\":\"Mirada horizontal\",\"TYPE\":\"float\",\"DEFAULT\":0,\"MIN\":-1,\"MAX\":1},\n    {\"NAME\":\"gazeY\",\"LABEL\":\"Mirada vertical\",\"TYPE\":\"float\",\"DEFAULT\":0,\"MIN\":-1,\"MAX\":1},\n    {\"NAME\":\"eyeOpening\",\"LABEL\":\"Apertura\",\"TYPE\":\"float\",\"DEFAULT\":0.95,\"MIN\":0,\"MAX\":1},\n    {\"NAME\":\"motion\",\"LABEL\":\"Movimiento\",\"TYPE\":\"float\",\"DEFAULT\":0.45,\"MIN\":0,\"MAX\":1},\n    {\"NAME\":\"hueBlend\",\"LABEL\":\"Turquesa a violeta\",\"TYPE\":\"float\",\"DEFAULT\":0.1,\"MIN\":0,\"MAX\":1},\n    {\"NAME\":\"outputMode\",\"LABEL\":\"Ojos: par a uno\",\"TYPE\":\"float\",\"DEFAULT\":0,\"MIN\":0,\"MAX\":1},\n    {\"NAME\":\"calibration\",\"LABEL\":\"Guías de alineación\",\"TYPE\":\"float\",\"DEFAULT\":0,\"MIN\":0,\"MAX\":1}\n  ]\n}*/\n\nfloat energy(float rawLevel) {\n    float level = max(rawLevel * audioGain - 0.025, 0.0);\n    return level / (1.0 + level);\n}\n\nfloat bandPeak(vec2 size, vec2 range) {\n    float first = clamp(floor(range.x * size.x), 1.0, size.x - 1.0);\n    float last = clamp(ceil(range.y * size.x), first, size.x - 1.0);\n    float peak = 0.0;\n    for (float bin = first; bin <= last; bin += 1.0) {\n        float u = (bin + 0.5) / size.x;\n        float left = IMG_NORM_PIXEL(spectrum, vec2(u, 0.5 / size.y)).r;\n        float right = IMG_NORM_PIXEL(spectrum, vec2(u, 1.0 - 0.5 / size.y)).r;\n        peak = max(peak, max(left, right));\n    }\n    return energy(peak);\n}\n\nvec2 readBands() {\n    // One FFT row per channel. Skip DC and use the louder stereo channel.\n    vec2 size = IMG_SIZE(spectrum);\n    if (size.x < 2.0 || size.y < 1.0) return vec2(0.0);\n    return vec2(bandPeak(size, vec2(0.002, 0.021)),\n                bandPeak(size, vec2(0.09, 0.36)));\n}\n\nfloat crosshair(vec2 p, float feather) {\n    vec2 d = abs(p);\n    float thin = min(d.x, d.y);\n    float lengthwise = max(d.x, d.y);\n    return (1.0 - smoothstep(feather, 2.0 * feather, thin))\n         * (1.0 - smoothstep(0.18, 0.21, lengthwise));\n}\n\nvec4 renderEye(vec2 p, float side, float bass, float treble, float pixel) {\n    float radius = length(p);\n    float socket = 1.0 - smoothstep(1.02 - pixel, 1.02 + pixel, radius);\n    if (socket <= 0.0) return vec4(0.0);\n\n    if (calibration > 0.5) {\n        float outline = 1.0 - smoothstep(pixel, 3.0 * pixel, abs(radius - 0.97));\n        vec3 marker = side < 0.0 ? vec3(0.09, 1.0, 0.73) : vec3(1.0, 0.52, 0.24);\n        return vec4(max(outline, crosshair(p, pixel)) * marker * socket, socket);\n    }\n\n    float t = TIME;\n    vec2 drift = 0.038 * motion * vec2(sin(t * 0.73), cos(t * 0.91));\n    vec2 gaze = vec2(gazeX, gazeY) * vec2(0.28, 0.20) + drift;\n    gaze.x -= side * 0.068;\n    vec2 iris = (p - gaze) / vec2(0.79, 0.86);\n    float r = length(iris);\n    float theta = atan(iris.y, iris.x + 0.00001);\n    float curl = 0.20 * sin(11.0 * r - side * 2.0 * theta - t * motion * 0.9);\n    float fibers = sin(54.0 * theta + 29.0 * curl + 4.6 * r);\n    float fine = sin(101.0 * theta - 18.0 * r + 15.0 * curl);\n    float veins = pow(max(0.0, 0.50 + 0.35 * fibers + 0.15 * fine), 2.2);\n    float lace = 0.5 + 0.5 * cos(21.0 * r + 3.0 * sin(8.0 * theta));\n    float irisEdge = 1.0 - smoothstep(0.84, 1.01, r);\n    float innerLight = 0.42 * exp(-36.0 * abs(r - (0.43 + 0.22 * bass)));\n    float shimmer = 0.43 * treble * veins * lace;\n\n    vec3 teal = vec3(0.025, 0.96, 0.73);\n    vec3 violet = vec3(0.60, 0.24, 1.0);\n    vec3 tint = mix(teal, violet, hueBlend);\n    vec3 bright = mix(tint, vec3(0.65, 0.95, 1.0), 0.25 * treble);\n    float hemisphere = sqrt(max(0.0, 1.0 - dot(p, p)));\n    vec3 rgb = vec3(0.003, 0.012, 0.019) * (0.2 + hemisphere);\n    rgb += bright * (0.055 + 0.58 * veins + 0.13 * lace + innerLight + shimmer)\n         * irisEdge * (0.45 + 0.55 * hemisphere) * (0.66 + 0.52 * bass);\n\n    float pupilWidth = mix(0.13, 0.34, pupilSize) + 0.115 * bass;\n    float pupilRadius = length(iris / vec2(pupilWidth, 0.64 + 0.06 * bass));\n    float pupilEdge = max(0.035, pixel / pupilWidth);\n    rgb *= mix(0.028, 1.0, smoothstep(1.0 - pupilEdge, 1.0 + pupilEdge, pupilRadius));\n\n    // The reflection stays on the globe as the iris moves underneath it.\n    vec2 glint = (p - vec2(-0.32, 0.47)) / vec2(0.15, 0.085);\n    float reflection = exp(-2.2 * dot(glint, glint));\n    rgb += vec3(0.61, 0.91, 1.0) * reflection * (0.30 + 0.42 * treble);\n\n    float lid = 1.0 - smoothstep(eyeOpening - 2.0 * pixel, eyeOpening + pixel,\n                                 abs(p.y) + 0.21 * p.x * p.x);\n    float visible = lid * smoothstep(0.0, 0.09, eyeOpening);\n    return vec4(clamp(rgb, 0.0, 1.0) * visible * socket, socket);\n}\n\nvoid main() {\n    vec2 previous = IMG_NORM_PIXEL(envelope, vec2(0.5)).rg;\n    if (PASSINDEX == 0) {\n        vec2 target = readBands();\n        vec2 tau = mix(vec2(0.20, 0.13), vec2(0.038, 0.028), step(previous, target));\n        float dt = clamp(TIMEDELTA, 0.001, 0.10);\n        vec2 response = 1.0 - exp(-dt / tau);\n        gl_FragColor = vec4(mix(previous, target, response), 0.0, 1.0);\n        return;\n    }\n\n    vec2 canvas = isf_FragNormCoord - 0.5;\n    float aspect = RENDERSIZE.x / max(RENDERSIZE.y, 1.0);\n    canvas.x *= aspect;\n    float single = step(0.5, outputMode);\n    float side = canvas.x < 0.0 ? -1.0 : 1.0;\n    float pairRadius = min(0.280, 0.208 * aspect);\n    float radius = mix(pairRadius, min(0.395, 0.435 * aspect), single);\n    float yRadius = radius * 0.83;\n    float separation = 0.247 * aspect * (1.0 - single);\n    vec2 eye = (canvas - vec2(side * separation, 0.0)) / vec2(radius, yRadius);\n\n    float bass = audioMix * max(previous.x, testPulse);\n    float treble = audioMix * max(previous.y, testPulse * 0.78);\n    float feather = 1.0 / max(1.0, RENDERSIZE.y * yRadius);\n    gl_FragColor = renderEye(eye, mix(side, 1.0, single), bass, treble, feather);\n}\n",
+                                        "Root": "<PROJECT>:Resource/ISF/OjosAbisales.fs",
+                                        "Inlets": [
+                                            {
+                                                "uuid": "a1574bb0-cbd4-4c7d-9417-0c25cfd1187b",
+                                                "ObjectName": "Inlet",
+                                                "id": 0,
+                                                "Hidden": false,
+                                                "Custom": "spectrum",
+                                                "Exposed": "spectrum"
+                                            },
+                                            {
+                                                "uuid": "af2b4fc3-aecb-4c15-a5aa-1c573a239925",
+                                                "ObjectName": "Inlet",
+                                                "id": 1,
+                                                "Hidden": true,
+                                                "Custom": "audioGain",
+                                                "Exposed": "audiogain",
+                                                "Value": {
+                                                    "Float": 16
+                                                },
+                                                "Init": {
+                                                    "Float": 16
+                                                },
+                                                "Domain": {
+                                                    "Float": {
+                                                        "Min": 1,
+                                                        "Max": 64
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "uuid": "af2b4fc3-aecb-4c15-a5aa-1c573a239925",
+                                                "ObjectName": "Inlet",
+                                                "id": 2,
+                                                "Hidden": true,
+                                                "Custom": "audioMix",
+                                                "Exposed": "audiomix",
+                                                "Value": {
+                                                    "Float": 0.8500000238418579
+                                                },
+                                                "Init": {
+                                                    "Float": 0.8500000238418579
+                                                },
+                                                "Domain": {
+                                                    "Float": {
+                                                        "Min": 0,
+                                                        "Max": 1
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "uuid": "af2b4fc3-aecb-4c15-a5aa-1c573a239925",
+                                                "ObjectName": "Inlet",
+                                                "id": 3,
+                                                "Hidden": true,
+                                                "Custom": "testPulse",
+                                                "Exposed": "testpulse",
+                                                "Value": {
+                                                    "Float": 0
+                                                },
+                                                "Init": {
+                                                    "Float": 0
+                                                },
+                                                "Domain": {
+                                                    "Float": {
+                                                        "Min": 0,
+                                                        "Max": 1
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "uuid": "af2b4fc3-aecb-4c15-a5aa-1c573a239925",
+                                                "ObjectName": "Inlet",
+                                                "id": 4,
+                                                "Hidden": true,
+                                                "Custom": "pupilSize",
+                                                "Exposed": "pupilsize",
+                                                "Value": {
+                                                    "Float": 0.47999998927116394
+                                                },
+                                                "Init": {
+                                                    "Float": 0.47999998927116394
+                                                },
+                                                "Domain": {
+                                                    "Float": {
+                                                        "Min": 0,
+                                                        "Max": 1
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "uuid": "af2b4fc3-aecb-4c15-a5aa-1c573a239925",
+                                                "ObjectName": "Inlet",
+                                                "id": 5,
+                                                "Hidden": true,
+                                                "Custom": "gazeX",
+                                                "Exposed": "gazex",
+                                                "Value": {
+                                                    "Float": 0
+                                                },
+                                                "Init": {
+                                                    "Float": 0
+                                                },
+                                                "Domain": {
+                                                    "Float": {
+                                                        "Min": -1,
+                                                        "Max": 1
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "uuid": "af2b4fc3-aecb-4c15-a5aa-1c573a239925",
+                                                "ObjectName": "Inlet",
+                                                "id": 6,
+                                                "Hidden": true,
+                                                "Custom": "gazeY",
+                                                "Exposed": "gazey",
+                                                "Value": {
+                                                    "Float": 0
+                                                },
+                                                "Init": {
+                                                    "Float": 0
+                                                },
+                                                "Domain": {
+                                                    "Float": {
+                                                        "Min": -1,
+                                                        "Max": 1
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "uuid": "af2b4fc3-aecb-4c15-a5aa-1c573a239925",
+                                                "ObjectName": "Inlet",
+                                                "id": 7,
+                                                "Hidden": true,
+                                                "Custom": "eyeOpening",
+                                                "Exposed": "eyeopening",
+                                                "Value": {
+                                                    "Float": 0.949999988079071
+                                                },
+                                                "Init": {
+                                                    "Float": 0.949999988079071
+                                                },
+                                                "Domain": {
+                                                    "Float": {
+                                                        "Min": 0,
+                                                        "Max": 1
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "uuid": "af2b4fc3-aecb-4c15-a5aa-1c573a239925",
+                                                "ObjectName": "Inlet",
+                                                "id": 8,
+                                                "Hidden": true,
+                                                "Custom": "motion",
+                                                "Exposed": "motion",
+                                                "Value": {
+                                                    "Float": 0.44999998807907104
+                                                },
+                                                "Init": {
+                                                    "Float": 0.44999998807907104
+                                                },
+                                                "Domain": {
+                                                    "Float": {
+                                                        "Min": 0,
+                                                        "Max": 1
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "uuid": "af2b4fc3-aecb-4c15-a5aa-1c573a239925",
+                                                "ObjectName": "Inlet",
+                                                "id": 9,
+                                                "Hidden": true,
+                                                "Custom": "hueBlend",
+                                                "Exposed": "hueblend",
+                                                "Value": {
+                                                    "Float": 0.10000000149011612
+                                                },
+                                                "Init": {
+                                                    "Float": 0.10000000149011612
+                                                },
+                                                "Domain": {
+                                                    "Float": {
+                                                        "Min": 0,
+                                                        "Max": 1
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "uuid": "af2b4fc3-aecb-4c15-a5aa-1c573a239925",
+                                                "ObjectName": "Inlet",
+                                                "id": 10,
+                                                "Hidden": true,
+                                                "Custom": "outputMode",
+                                                "Exposed": "outputmode",
+                                                "Value": {
+                                                    "Float": 0
+                                                },
+                                                "Init": {
+                                                    "Float": 0
+                                                },
+                                                "Domain": {
+                                                    "Float": {
+                                                        "Min": 0,
+                                                        "Max": 1
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "uuid": "af2b4fc3-aecb-4c15-a5aa-1c573a239925",
+                                                "ObjectName": "Inlet",
+                                                "id": 11,
+                                                "Hidden": true,
+                                                "Custom": "calibration",
+                                                "Exposed": "calibration",
+                                                "Value": {
+                                                    "Float": 0
+                                                },
+                                                "Init": {
+                                                    "Float": 0
+                                                },
+                                                "Domain": {
+                                                    "Float": {
+                                                        "Min": 0,
+                                                        "Max": 1
+                                                    }
+                                                }
+                                            }
+                                        ],
+                                        "Outlets": [
+                                            {
+                                                "uuid": "f1c71046-b754-49a5-8e66-d01374773dfc",
+                                                "ObjectName": "Outlet",
+                                                "id": 1,
+                                                "Hidden": false,
+                                                "Custom": "Texture Out",
+                                                "Exposed": "texture out",
+                                                "Address": "Spout Out:/"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "SmallViewRack": [
+                                    {
+                                        "Processes": [
+                                            1
+                                        ],
+                                        "Process": null,
+                                        "Height": 66,
+                                        "Nodal": true
+                                    }
+                                ],
+                                "FullViewRack": [
+                                    {
+                                        "Process": 0,
+                                        "Nodal": true
+                                    }
+                                ],
+                                "DefaultDuration": 7056000000,
+                                "MinDuration": 7056000000,
+                                "MaxDuration": 7056000000,
+                                "GuiDuration": 7761600000,
+                                "Speed": 1,
+                                "Rigidity": true,
+                                "MinNull": false,
+                                "MaxInf": false,
+                                "Signatures": [],
+                                "StartState": 2,
+                                "EndState": 3,
+                                "StartDate": 165030697,
+                                "HeightPercentage": 0.050666666666666665,
+                                "NodalSlotHeight": 100,
+                                "QuantizationRate": -1,
+                                "Zoom": -1,
+                                "Center": 0,
+                                "NodalCenter": [
+                                    112.5,
+                                    41
+                                ],
+                                "ViewMode": 0,
+                                "SmallViewShown": true,
+                                "HasSignature": false
+                            }
+                        ],
+                        "Comments": []
+                    }
+                ],
+                "SmallViewRack": [],
+                "FullViewRack": [
+                    {
+                        "Process": 1,
+                        "Nodal": false
+                    }
+                ],
+                "DefaultDuration": 11289600000,
+                "MinDuration": 11289600000,
+                "MaxDuration": 11854080000,
+                "GuiDuration": 12418560000,
+                "Speed": 1,
+                "Rigidity": false,
+                "MinNull": false,
+                "MaxInf": true,
+                "Signatures": [
+                    [
+                        0,
+                        [
+                            4,
+                            4
+                        ]
+                    ]
+                ],
+                "StartState": 0,
+                "EndState": 1,
+                "StartDate": 0,
+                "HeightPercentage": 0,
+                "NodalSlotHeight": 100,
+                "QuantizationRate": -1,
+                "Zoom": 16128000,
+                "Center": 0,
+                "ViewMode": 0,
+                "SmallViewShown": false,
+                "HasSignature": true
+            },
+            "StartTimeNode": {
+                "ObjectName": "Scenario::TimeSyncModel",
+                "id": 0,
+                "Metadata": {
+                    "ScriptingName": "Sync.start",
+                    "Comment": "",
+                    "Color": "Gray",
+                    "Label": "",
+                    "Touched": true
+                },
+                "Date": 0,
+                "Events": [
+                    0
+                ],
+                "MusicalSync": -1,
+                "AutoTrigger": false,
+                "Start": true,
+                "Active": false,
+                "Expression": " { true == false } "
+            },
+            "EndTimeNode": {
+                "ObjectName": "Scenario::TimeSyncModel",
+                "id": 1,
+                "Metadata": {
+                    "ScriptingName": "Sync.end",
+                    "Comment": "",
+                    "Color": "Gray",
+                    "Label": "",
+                    "Touched": true
+                },
+                "Date": 11289600000,
+                "Events": [
+                    1
+                ],
+                "MusicalSync": -1,
+                "AutoTrigger": false,
+                "Start": false,
+                "Active": true,
+                "Expression": " { true == false } "
+            },
+            "StartEvent": {
+                "ObjectName": "Scenario::EventModel",
+                "id": 0,
+                "Metadata": {
+                    "ScriptingName": "Event.start",
+                    "Comment": "",
+                    "Color": "Emphasis4",
+                    "Label": "",
+                    "Touched": true
+                },
+                "TimeNode": 0,
+                "States": [
+                    0
+                ],
+                "Condition": "",
+                "Date": 0,
+                "Offset": 0
+            },
+            "EndEvent": {
+                "ObjectName": "Scenario::EventModel",
+                "id": 1,
+                "Metadata": {
+                    "ScriptingName": "Event.end",
+                    "Comment": "",
+                    "Color": "Emphasis4",
+                    "Label": "",
+                    "Touched": true
+                },
+                "TimeNode": 1,
+                "States": [
+                    1
+                ],
+                "Condition": "",
+                "Date": 11289600000,
+                "Offset": 0
+            },
+            "StartState": {
+                "ObjectName": "Scenario::StateModel",
+                "id": 0,
+                "Metadata": {
+                    "ScriptingName": "State.start",
+                    "Comment": "",
+                    "Color": "Base1",
+                    "Label": "",
+                    "Touched": true
+                },
+                "Event": 0,
+                "PreviousConstraint": null,
+                "NextConstraint": 0,
+                "HeightPercentage": 0,
+                "Messages": {
+                    "Name": "",
+                    "Accessors": [],
+                    "Unit": "none",
+                    "Previous": [],
+                    "Following": [],
+                    "User": null,
+                    "Priorities": [
+                        1,
+                        2,
+                        0
+                    ]
+                },
+                "StateProcesses": []
+            },
+            "EndState": {
+                "ObjectName": "Scenario::StateModel",
+                "id": 1,
+                "Metadata": {
+                    "ScriptingName": "State.end",
+                    "Comment": "",
+                    "Color": "Base1",
+                    "Label": "",
+                    "Touched": true
+                },
+                "Event": 1,
+                "PreviousConstraint": 0,
+                "NextConstraint": null,
+                "HeightPercentage": 0,
+                "Messages": {
+                    "Name": "",
+                    "Accessors": [],
+                    "Unit": "none",
+                    "Previous": [],
+                    "Following": [],
+                    "User": null,
+                    "Priorities": [
+                        1,
+                        2,
+                        0
+                    ]
+                },
+                "StateProcesses": []
+            }
+        },
+        "Speed": 1,
+        "Cables": [],
+        "BusIntervals": []
+    },
+    "Plugins": [
+        {
+            "uuid": "aac1402f-6851-4a1a-ab50-5f213acd1262",
+            "Name": "",
+            "Author": "",
+            "Description": "",
+            "Url": "",
+            "Platforms": "",
+            "Created": "2026-12-09T20:59:29.744Z",
+            "LastSaved": "2026-12-09T21:03:31.176Z",
+            "Thumbnail": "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",
+            "AutomaticThumbnail": true
+        },
+        {
+            "uuid": "1f923578-08c3-49be-9ba9-69c144ee2e32",
+            "Refresh": false,
+            "Reconnect": false,
+            "MidiRatio": 1
+        },
+        {
+            "uuid": "6e610e1f-9de2-4c36-90dd-0ef570002a21",
+            "RootNode": {},
+            "Children": [
+                {
+                    "Device": {
+                        "Name": "Spout Out",
+                        "Protocol": "ddf45db7-9eaf-453c-8fc0-86ccdf21677c",
+                        "Path": "Ojos Abisales",
+                        "Width": 1280,
+                        "Height": 720,
+                        "Rate": 60
+                    }
+                }
+            ]
+        },
+        {
+            "uuid": "05e72689-e02c-4c9d-a0bf-fe84c32d3d96",
+            "Data": ""
+        }
+    ],
+    "Version": 5,
+    "Commit": "dad5bd37336d0e962207c3641bc6a7ecc22e217c",
+    "Tag": "3.9.0"
+}
