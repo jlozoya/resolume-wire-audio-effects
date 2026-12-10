@@ -202,7 +202,7 @@
                                 "MusicalSync": -1,
                                 "AutoTrigger": false,
                                 "Start": false,
-                                "Active": false,
+                                "Active": true,
                                 "Expression": " { true == false } "
                             }
                         ],
@@ -817,9 +817,9 @@
                                 "MaxDuration": 7056000000,
                                 "GuiDuration": 7761600000,
                                 "Speed": 1,
-                                "Rigidity": true,
+                                "Rigidity": false,
                                 "MinNull": false,
-                                "MaxInf": false,
+                                "MaxInf": true,
                                 "Signatures": [],
                                 "StartState": 2,
                                 "EndState": 3,
