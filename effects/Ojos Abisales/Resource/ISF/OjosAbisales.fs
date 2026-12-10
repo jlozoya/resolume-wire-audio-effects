@@ -35,7 +35,12 @@
     {"NAME":"randomLook","LABEL":"Miradas aleatorias","TYPE":"bool","DEFAULT":false},
     {"NAME":"randomInterval","LABEL":"Intervalo de miradas (s)","TYPE":"float","DEFAULT":4,"MIN":2,"MAX":12},
     {"NAME":"dropDilation","LABEL":"Dilatar pupila en el drop","TYPE":"bool","DEFAULT":false},
-    {"NAME":"irisMandala","LABEL":"Mándalas en el iris","TYPE":"bool","DEFAULT":false}
+    {"NAME":"irisMandala","LABEL":"Mándalas en el iris","TYPE":"bool","DEFAULT":false},
+    {"NAME":"irisIridescent","LABEL":"Colores iridiscentes","TYPE":"bool","DEFAULT":false},
+    {"NAME":"eyeScale","LABEL":"Tamaño de los ojos","TYPE":"float","DEFAULT":1,"MIN":0.25,"MAX":1.65},
+    {"NAME":"positionX","LABEL":"Posición horizontal","TYPE":"float","DEFAULT":0,"MIN":-1,"MAX":1},
+    {"NAME":"positionY","LABEL":"Posición vertical","TYPE":"float","DEFAULT":0,"MIN":-1,"MAX":1},
+    {"NAME":"eyeSeparation","LABEL":"Separación entre centros","TYPE":"float","DEFAULT":0.494,"MIN":0,"MAX":0.90}
   ]
 }*/
 
@@ -138,27 +143,41 @@ vec3 irisTint(vec3 bands, float level) {
     return mix(manualTint, rgbTint, autoColor * smoothstep(0.025, 0.22, level));
 }
 
+vec3 iridescentTint(vec3 baseTint, float radius, float theta, float time, float treble) {
+    if (!irisIridescent) return baseTint;
+    // Vary the color across the curved iris and move the reflection over time.
+    float phase = 0.37 * radius + 0.17 * cos(theta - 0.42 * time)
+                + 0.10 * sin(2.0 * theta + 0.28 * time) + 0.12 * time;
+    vec3 interference = 0.52 + 0.48 * cos(6.2831853 * (phase + vec3(0.0, 0.67, 0.33)));
+    return mix(baseTint, interference, 0.74 + 0.17 * treble);
+}
+
 float mandalaLine(float distance, float width, float pixel) {
     return 1.0 - smoothstep(width, width + 1.6 * pixel, abs(distance));
 }
 
-vec2 mandalaPattern(float radius, float theta, float time, float side, vec3 bands, float pixel) {
-    float turn = theta - side * (0.34 * time + 0.24 * sin(0.71 * time));
-    float counterTurn = theta + side * 0.22 * time;
-    float breath = 0.019 * sin(1.75 * time) + 0.045 * bands.x;
-    float petals = 0.5 + 0.5 * cos(8.0 * turn);
-    float lace = 0.5 + 0.5 * cos(16.0 * counterTurn);
-
-    // Use two rotating rosettes, with a ring of 16 beads between the outer lines.
-    float flowerRadius = 0.51 + breath + (0.18 + 0.047 * bands.y) * petals;
-    float outerRadius = 0.77 + 0.5 * breath + 0.115 * lace;
+vec2 mandalaWave(float radius, float angle, float age, vec3 bands, float pixel) {
+    float scale = mix(0.58, 1.13, age) + 0.048 * bands.x;
+    float petals = 0.5 + 0.5 * cos(8.0 * angle);
+    float lace = 0.5 + 0.5 * cos(16.0 * angle - 0.45);
+    float flowerRadius = scale * (0.63 + (0.15 + 0.055 * bands.y) * petals);
+    float outerRadius = scale * (0.81 + 0.075 * lace);
     float flower = mandalaLine(radius - flowerRadius, 0.012, pixel);
-    flower = max(flower, 0.78 * mandalaLine(radius - flowerRadius + 0.055, 0.008, pixel));
+    flower = max(flower, 0.75 * mandalaLine(radius - flowerRadius + 0.048 * scale, 0.008, pixel));
     float rim = mandalaLine(radius - outerRadius, 0.011, pixel);
-    rim = max(rim, 0.65 * mandalaLine(radius - 0.938, 0.009, pixel));
-    float bead = mandalaLine(radius - 0.90 - 0.36 * breath, 0.015 + 0.009 * bands.z, pixel)
+    float bead = mandalaLine(radius - 0.914 * scale, 0.013 + 0.010 * bands.z, pixel)
                * smoothstep(0.84, 0.97, lace);
-    return vec2(max(flower, 0.88 * rim), bead);
+    // Each rosette fades at the edge and a new one begins beside the pupil.
+    float visibility = smoothstep(0.0, 0.19, age) * (1.0 - smoothstep(0.77, 1.0, age));
+    return visibility * vec2(max(flower, 0.82 * rim), bead);
+}
+
+vec2 mandalaPattern(float radius, float theta, float time, float side, vec3 bands, float pixel) {
+    float cycle = time * 0.44;
+    vec2 leading = mandalaWave(radius, theta - side * time * 0.19, fract(cycle), bands, pixel);
+    vec2 following = mandalaWave(radius, theta + side * time * 0.12 + 0.21,
+                                fract(cycle + 0.5), bands, pixel);
+    return max(leading, 0.82 * following);
 }
 
 float mandalaReveal(float radius, float theta, float progress) {
@@ -293,7 +312,7 @@ vec4 renderEye(vec2 p, float side, vec3 bands, vec2 accent, float blink, float d
     float innerLight = 0.42 * exp(-36.0 * abs(r - (0.43 + 0.22 * bass + 0.15 * action)));
     float shimmer = 0.43 * treble * veins * lace;
 
-    vec3 tint = irisTint(bands, level);
+    vec3 tint = iridescentTint(irisTint(bands, level), r, theta, t, treble);
     vec3 bright = mix(tint, vec3(0.67, 0.94, 1.0), 0.25 * treble);
     float hemisphere = sqrt(max(0.0, 1.0 - dot(p, p)));
     vec3 background = vec3(0.003, 0.012, 0.019);
@@ -371,18 +390,32 @@ void main() {
         return;
     }
 
-    vec2 canvas = isf_FragNormCoord - 0.5;
+    vec2 canvas = isf_FragNormCoord - 0.5 - 0.5 * vec2(positionX, positionY);
     float aspect = RENDERSIZE.x / max(RENDERSIZE.y, 1.0);
     canvas.x *= aspect;
     float single = step(0.5, outputMode);
     float side = canvas.x < 0.0 ? -1.0 : 1.0;
     float pairRadius = min(0.280, 0.208 * aspect);
-    float radius = mix(pairRadius, min(0.395, 0.435 * aspect), single);
+    float radius = eyeScale * mix(pairRadius, min(0.395, 0.435 * aspect), single);
     float yRadius = radius * 0.83;
-    float separation = 0.247 * aspect * (1.0 - single);
-    vec2 eye = (canvas - vec2(side * separation, 0.0)) / vec2(radius, yRadius);
-
+    float separation = 0.5 * eyeSeparation * aspect * (1.0 - single);
+    vec2 scale = vec2(radius, yRadius);
+    vec2 eye = (canvas - vec2(side * separation, 0.0)) / scale;
     float feather = 1.0 / max(1.0, RENDERSIZE.y * yRadius);
-    gl_FragColor = renderEye(eye, mix(side, 1.0, single), bands, accent.yz,
-                            blinkClosure(blink.y), dropAmount(drop.z), mandalaProgress, feather);
+    float closure = blinkClosure(blink.y);
+    float dilation = dropAmount(drop.z);
+    vec4 nearest = renderEye(eye, mix(side, 1.0, single), bands, accent.yz,
+                             closure, dilation, mandalaProgress, feather);
+    if (single > 0.5 || abs(canvas.x) + separation >= radius * (1.02 + feather)) {
+        gl_FragColor = nearest;
+        return;
+    }
+
+    // A fixed layer order avoids cutting either eye at the center line.
+    vec2 otherEye = (canvas + vec2(side * separation, 0.0)) / scale;
+    vec4 other = renderEye(otherEye, -side, bands, accent.yz,
+                          closure, dilation, mandalaProgress, feather);
+    vec4 front = side > 0.0 ? nearest : other;
+    vec4 back = side > 0.0 ? other : nearest;
+    gl_FragColor = front + back * (1.0 - front.a);
 }

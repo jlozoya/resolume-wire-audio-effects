@@ -29,7 +29,8 @@ Usa **`eyeType`** para elegir **Pez**, **Gato**, **Humano**, **Reptil**, **Cabra
 - **`dropDilation`** viene apagado. Actívalo para que la pupila crezca durante aproximadamente un segundo cuando un ataque fuerte de graves sigue a una bajada breve de graves. Para probarlo sin música, pon **`testBand`** en **0**, deja **`testPulse`** en **0** durante un segundo y súbelo de golpe.
 - **`audioBlink`** viene en **0**. En **Gato**, **Humano** y **Cabra**, súbelo para que los ataques fuertes cierren brevemente los ojos. En **1** el parpadeo puede cerrarlos por completo.
 - **`irisColor`** abre el selector manual. Para usar exactamente ese color, pon **`autoColor`** y **`hueBlend`** en **0**. **`autoColor`** mezcla los colores de las bandas según la música y vuelve al color manual cuando baja la energía.
-- Activa **`irisMandala`** para dibujar una mándala dentro del iris. El trazo empieza en los pétalos interiores y completa los anillos exteriores en unos tres segundos. Las rosetas giran incluso en silencio. Los graves expanden los anillos, los medios abren los pétalos y los agudos resaltan los puntos exteriores. El patrón usa el color manual o el RGB automático.
+- Activa **`irisMandala`** para dibujar una mándala dentro del iris. La entrada se traza de adentro hacia afuera en unos tres segundos. Después, nuevas rosetas nacen junto a la pupila, se expanden y se desvanecen en el borde, incluso en silencio. Los graves amplían la onda, los medios abren los pétalos y los agudos resaltan los puntos exteriores.
+- Activa **`irisIridescent`** para que el color recorra el iris como un reflejo nacarado. Funciona con la textura normal y con la mándala. Toma como base **`irisColor`** o la mezcla de **`autoColor`**.
 - Para probar sin música, pon **`autoColor`** y **`testPulse`** en **1**. Cambia **`testBand`** entre **0**, **0.5** y **1**. Para probar el parpadeo, sube **`audioBlink`**, devuelve **`testPulse`** a **0**, espera un segundo y súbelo de golpe.
 
 ## Probar con el audio de Windows
@@ -41,11 +42,15 @@ Para escuchar al mismo tiempo, abre **Configuración > Sistema > Sonido > Más o
 ## Alineación sobre el pez
 
 1. Activa **calibration** con un valor de **1**. Verás el contorno y el centro de cada ojo, en turquesa a la izquierda y ámbar a la derecha.
-2. Con **outputMode = 0**, toma una mitad de la textura por ojo en **Advanced Output > Input Selection** de Arena. En **Output Transformation**, alinea cada mitad con su órbita y recorta los bordes a la forma física. La geometría y la posición del proyector determinan estas correcciones.
-3. Devuelve **calibration** a **0**. Usa **gazeX** y **gazeY** para corregir la mirada, y **eyeOpening** para ajustar la apertura. Con **outputMode = 1** obtienes un solo ojo centrado, útil si quieres enviar cada ojo por separado.
+2. Ajusta **eyeScale** para cambiar el tamaño de las órbitas. Con **positionX** y **positionY** puedes moverlas juntas. **eyeSeparation** controla la distancia entre centros como fracción del ancho de imagen. Ajusta estos controles mirando las guías.
+3. Con **outputMode = 0**, selecciona la región de cada ojo en **Advanced Output > Input Selection** de Arena. En **Output Transformation**, alinea cada región con su órbita y recorta los bordes a la forma física.
+4. Devuelve **calibration** a **0**. Usa **gazeX** y **gazeY** para corregir la mirada. Con **outputMode = 1** obtienes un solo ojo, con tamaño y posición ajustables.
 
 | Control | Función |
 |---|---|
+| `eyeScale` | Escala de ambos ojos. **1** conserva el tamaño original. |
+| `positionX`, `positionY` | Mueven las órbitas. Cero centra el conjunto, positivo mueve a la derecha o hacia arriba. |
+| `eyeSeparation` | Distancia horizontal entre centros. **0.494** conserva la separación original. |
 | `pupilSize` | Tamaño de la pupila en reposo. |
 | `gazeX`, `gazeY` | Desplazan la mirada sin mover la órbita. |
 | `eyeOpening` | Apertura de los párpados en Gato, Humano y Cabra. Cero cierra el ojo. |
