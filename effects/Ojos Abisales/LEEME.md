@@ -1,17 +1,32 @@
 # Ojos Abisales
 
-Fuente ISF para ossia score, pensada para proyectar dos ojos sobre un pez de estética abisal. Los graves dilatan la pupila y recorren el iris con un anillo de luz. Los agudos resaltan las fibras y el reflejo. Los dos ojos comparten el análisis de la música y conservan movimiento suave en silencio. La textura tiene fondo transparente fuera de las órbitas.
+Fuente ISF para ossia score, pensada para proyectar dos ojos sobre un pez de estética abisal. Analiza graves, medios y agudos para mover la mirada y modular el iris. Los dos ojos conservan movimiento suave en silencio y la textura tiene fondo transparente fuera de las órbitas.
 
 ## En ossia score
 
 1. Abre [Ojos Abisales.score](Ojos%20Abisales.score?raw=true) en ossia score 3.9.0. El ejemplo ya envía **Texture Out** por Spout a 1280 × 720 y 60 fps con el nombre **Ojos Abisales**. Si prefieres integrarlo en tu proyecto, arrastra [OjosAbisales.fs](Resource/ISF/OjosAbisales.fs?raw=true) desde el Explorador a la línea de tiempo de score.
 2. Conecta la salida de audio de tu pista, o el canal de entrada de tu interfaz de audio, al puerto **spectrum** del shader. Score calcula la FFT en ese puerto a partir del audio. Para una pista local, mantén también su ruta de escucha si necesitas oírla por la salida de score.
-3. Deja **testPulse** en **0** durante la presentación. Sin música, llévalo a **1** para comprobar la dilatación y el brillo. Ajusta **audioGain** con una sección fuerte de la mezcla y usa **audioMix** para limitar cuánto afecta la música a los ojos.
-4. Pulsa **Play**. El intervalo del shader queda activo hasta que pulses **Stop** o dispares manualmente su final. En Arena, selecciona **Ojos Abisales** en **Sources > Spout Servers**. Si importaste sólo el shader, crea un dispositivo **Spout Output** en score y asígnalo en el desplegable **Texture Out** del inspector.
+3. Ajusta **audioGain** con una sección fuerte de la mezcla y usa **audioMix** para limitar cuánto afecta la música a los ojos. Deja **testPulse** en **0** para usar sólo el audio.
+4. Pulsa **Play**. El intervalo sigue activo hasta que pulses **Stop** o dispares manualmente su final. En Arena, selecciona **Ojos Abisales** en **Sources > Spout Servers**. Si importaste sólo el shader, crea un dispositivo **Spout Output** en score y asígnalo en **Texture Out**.
+
+## Mirada, parpadeo y color
+
+| Banda dominante | Mirada y detalle | Color con `autoColor = 1` |
+|---|---|---|
+| Graves | Abajo a la izquierda, pupila más amplia y anillo de luz. | Rojo |
+| Medios | A la derecha, con más ondulación en las fibras. | Verde |
+| Agudos | Hacia arriba, con más brillo en las fibras y el reflejo. | Azul |
+
+- **`audioGaze`** ajusta cuánto se mueve la mirada con el sonido. La desviación aumenta con el nivel y mezcla direcciones cuando coinciden varias bandas. **`gazeX`** y **`gazeY`** siguen sirviendo para orientar los ojos.
+- **`audioBlink`** viene en **0**. Súbelo para que los ataques fuertes cierren brevemente los ojos. En **1** el parpadeo puede cerrarlos por completo.
+- **`irisColor`** abre el selector manual. Para usar exactamente ese color, pon **`autoColor`** y **`hueBlend`** en **0**. **`autoColor`** mezcla los colores de las bandas según la música y vuelve al color manual cuando baja la energía.
+- Para probar sin música, pon **`autoColor`** y **`testPulse`** en **1**. Cambia **`testBand`** entre **0**, **0.5** y **1**. Para probar el parpadeo, sube **`audioBlink`**, devuelve **`testPulse`** a **0**, espera un segundo y súbelo de golpe.
 
 ## Probar con el audio de Windows
 
-Si tienes VB-CABLE, asigna **CABLE Input** como dispositivo de salida del navegador o reproductor en **Configuración > Sistema > Sonido > Mezclador de volumen**. En score, abre **Settings > Settings > Audio**, elige **WASAPI (miniaudio)** y selecciona **CABLE Output** en **Capture**. Añade el dispositivo **Audio** en **Device Explorer** y asigna **audio:/in/main** al puerto **spectrum**. Deja **testPulse** en **0**, reproduce música en esa aplicación y pulsa **Play** en score. Al enviar una aplicación a VB-CABLE, su audio puede dejar de salir por tus altavoces hasta que habilites el monitoreo o restaures su salida.
+Con VB-CABLE, asigna **CABLE Input** como salida del navegador o reproductor en **Configuración > Sistema > Sonido > Mezclador de volumen**. En score, abre **Settings > Settings > Audio**, elige **WASAPI (miniaudio)** y selecciona **CABLE Output** en **Capture**. Añade un dispositivo **Audio** en **Device Explorer** y asigna **audio:/in/main** a **spectrum**. Reproduce música y deja **testPulse** en **0**.
+
+Para escuchar al mismo tiempo, abre **Configuración > Sistema > Sonido > Más opciones de configuración de sonido**. En la pestaña **Grabación**, abre **CABLE Output > Propiedades > Escuchar**. Activa **Escuchar este dispositivo** y elige tus **Auriculares** en **Reproducir mediante este dispositivo**. Deja **CABLE Input** como la salida de la aplicación musical.
 
 ## Alineación sobre el pez
 
@@ -25,6 +40,6 @@ Si tienes VB-CABLE, asigna **CABLE Input** como dispositivo de salida del navega
 | `gazeX`, `gazeY` | Desplazan la mirada sin mover la órbita. |
 | `eyeOpening` | Apertura de los párpados. Cero cierra el ojo. |
 | `motion` | Amplitud del movimiento orgánico. Cero fija la mirada. |
-| `hueBlend` | Mezcla del turquesa al violeta. |
+| `hueBlend` | Mezcla el color manual hacia el violeta. |
 
 [Shaders ISF en score](https://ossia.io/score-docs/processes/shaders.html) · [Audio en vivo en score](https://ossia.io/score-docs/common-practices/4-audio.html#using-live-audio-input) · [Spout en score](https://ossia.io/score-docs/devices/spout-device.html)
