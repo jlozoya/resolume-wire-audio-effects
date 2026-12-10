@@ -9,6 +9,10 @@ Fuente ISF para ossia score, pensada para proyectar dos ojos sobre un pez de est
 3. Ajusta **audioGain** con una sección fuerte de la mezcla y usa **audioMix** para limitar cuánto afecta la música a los ojos. Deja **testPulse** en **0** para usar sólo el audio.
 4. Pulsa **Play**. El intervalo sigue activo hasta que pulses **Stop** o dispares manualmente su final. En Arena, selecciona **Ojos Abisales** en **Sources > Spout Servers**. Si importaste sólo el shader, crea un dispositivo **Spout Output** en score y asígnalo en **Texture Out**.
 
+## Tipos de ojo
+
+Usa **`eyeType`** para elegir **Pez**, **Gato**, **Humano**, **Reptil**, **Cabra** o **Pulpo**. Cada tipo tiene su propia forma de iris y pupila. Humano añade esclerótica, Cabra usa una pupila horizontal y Pulpo una pupila en W. Las guías de alineación conservan la posición y el tamaño de referencia cuando cambias de tipo.
+
 ## Mirada, parpadeo y color
 
 | Banda dominante | Mirada y detalle | Color con `autoColor = 1` |
@@ -18,6 +22,8 @@ Fuente ISF para ossia score, pensada para proyectar dos ojos sobre un pez de est
 | Agudos | Hacia arriba, con más brillo en las fibras y el reflejo. | Azul |
 
 - **`audioGaze`** ajusta cuánto se mueve la mirada con el sonido. La desviación aumenta con el nivel y mezcla direcciones cuando coinciden varias bandas. **`gazeX`** y **`gazeY`** siguen sirviendo para orientar los ojos.
+- **`audioActions`** añade recorridos suaves con la energía de graves y medios, vistazos breves en distintas direcciones con los ataques y pulsos de pupila y brillo. En **0** quedan los movimientos base de cada banda.
+- Activa **`randomLook`** para que ambos ojos den vistazos ocasionales y vuelvan a la mirada base, incluso en silencio. **`randomInterval`** ajusta el intervalo aproximado entre vistazos, de **2 a 12 segundos**.
 - **`audioBlink`** viene en **0**. Súbelo para que los ataques fuertes cierren brevemente los ojos. En **1** el parpadeo puede cerrarlos por completo.
 - **`irisColor`** abre el selector manual. Para usar exactamente ese color, pon **`autoColor`** y **`hueBlend`** en **0**. **`autoColor`** mezcla los colores de las bandas según la música y vuelve al color manual cuando baja la energía.
 - Para probar sin música, pon **`autoColor`** y **`testPulse`** en **1**. Cambia **`testBand`** entre **0**, **0.5** y **1**. Para probar el parpadeo, sube **`audioBlink`**, devuelve **`testPulse`** a **0**, espera un segundo y súbelo de golpe.

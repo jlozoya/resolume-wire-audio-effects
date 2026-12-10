@@ -7,6 +7,7 @@
   "PASSES": [
     {"TARGET":"envelope","WIDTH":"1","HEIGHT":"1","PERSISTENT":true,"FLOAT":true},
     {"TARGET":"activity","WIDTH":"1","HEIGHT":"1","PERSISTENT":true,"FLOAT":true},
+    {"TARGET":"gesture","WIDTH":"1","HEIGHT":"1","PERSISTENT":true,"FLOAT":true},
     {}
   ],
   "INPUTS": [
@@ -26,7 +27,11 @@
     {"NAME":"audioBlink","LABEL":"Parpadeo reactivo","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
     {"NAME":"irisColor","LABEL":"Color del iris","TYPE":"color","DEFAULT":[0.025,0.96,0.73,1]},
     {"NAME":"autoColor","LABEL":"Color automático RGB","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
-    {"NAME":"testBand","LABEL":"Prueba: graves, medios, agudos","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1}
+    {"NAME":"testBand","LABEL":"Prueba: graves, medios, agudos","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
+    {"NAME":"eyeType","LABEL":"Tipo de ojo","TYPE":"long","VALUES":[0,1,2,3,4,5],"LABELS":["Pez","Gato","Humano","Reptil","Cabra","Pulpo"],"DEFAULT":0},
+    {"NAME":"audioActions","LABEL":"Acciones musicales","TYPE":"float","DEFAULT":0.8,"MIN":0,"MAX":1},
+    {"NAME":"randomLook","LABEL":"Miradas aleatorias","TYPE":"bool","DEFAULT":false},
+    {"NAME":"randomInterval","LABEL":"Intervalo de miradas (s)","TYPE":"float","DEFAULT":4,"MIN":2,"MAX":12}
   ]
 }*/
 
@@ -66,11 +71,57 @@ float peakBand(vec3 bands) {
     return max(bands.x, max(bands.y, bands.z));
 }
 
+float lookHash(float seed) {
+    return fract(sin(seed * 53.127 + 4.719) * 43758.5453);
+}
+
+vec2 lookDirection(float index) {
+    float angle = index * 0.785398163;
+    return vec2(cos(angle), sin(angle));
+}
+
+vec2 randomGaze(float time) {
+    if (!randomLook) return vec2(0.0);
+    float cycle = floor(time / randomInterval);
+    float offset = 0.15 + (randomInterval - 1.3) * lookHash(cycle + 2.0);
+    float elapsed = mod(time, randomInterval) - offset;
+    float amount = smoothstep(0.0, 0.16, elapsed)
+                 * (1.0 - smoothstep(0.46, 0.98, elapsed));
+    float index = floor(lookHash(cycle + 31.0) * 8.0);
+    return lookDirection(index) * vec2(0.28, 0.21) * amount;
+}
+
+const float glanceDuration = 0.56;
+
+vec3 updateGesture(vec3 previous, float level, float dt) {
+    float average = mix(previous.x, level, 1.0 - exp(-dt / 0.48));
+    float remaining = max(0.0, previous.y - dt);
+    float direction = previous.z;
+    if (audioActions > 0.0 && remaining <= 0.0 && level > 0.18 && level - previous.x > 0.11) {
+        remaining = glanceDuration;
+        direction = mod(direction + 1.0 + floor(lookHash(TIME * 3.7) * 5.0), 8.0);
+    }
+    return vec3(average, remaining, direction);
+}
+
+float glanceAmount(float remaining) {
+    float elapsed = glanceDuration - remaining;
+    return smoothstep(0.0, 0.080, elapsed)
+         * (1.0 - smoothstep(0.24, glanceDuration, elapsed));
+}
+
 vec2 musicalGaze(vec3 bands, float level) {
     // Bass looks down-left, mids look right, highs look up.
     vec2 direction = mat3x2(-0.33, -0.17, 0.34, 0.015, 0.055, 0.28) * bands;
     return audioGaze * smoothstep(0.035, 0.58, level)
          * direction / max(0.001, dot(bands, vec3(1.0)));
+}
+
+vec2 accentGaze(vec3 bands, vec2 accent, float time) {
+    vec2 glide = vec2(0.095 * bands.y * sin(time * 2.7),
+                      0.065 * bands.x * cos(time * 2.0));
+    vec2 glance = lookDirection(accent.y) * vec2(0.25, 0.18) * glanceAmount(accent.x);
+    return audioGaze * audioActions * (glide + glance);
 }
 
 vec3 irisTint(vec3 bands, float level) {
@@ -111,7 +162,43 @@ float crosshair(vec2 p, float feather) {
          * (1.0 - smoothstep(0.18, 0.21, lengthwise));
 }
 
-vec4 renderEye(vec2 p, float side, vec3 bands, float blink, float pixel) {
+vec2 irisScale() {
+    if (eyeType == 1) return vec2(0.79, 0.84);
+    if (eyeType == 2) return vec2(0.57, 0.72);
+    if (eyeType == 3) return vec2(0.89, 0.92);
+    if (eyeType == 4) return vec2(0.82, 0.78);
+    if (eyeType == 5) return vec2(0.89, 0.80);
+    return vec2(0.79, 0.86);
+}
+
+// Species change the pupil silhouette without shifting the projection guides.
+float pupilDistance(vec2 iris, float bass, float accent) {
+    float dilation = 0.115 * bass + 0.043 * accent;
+    if (eyeType == 1) {
+        float width = mix(0.060, 0.255, pupilSize) + dilation;
+        return length(iris / vec2(width, 0.79 + 0.05 * bass));
+    }
+    if (eyeType == 2) {
+        return length(iris * vec2(1.0, 1.13)) / (mix(0.16, 0.49, pupilSize) + dilation);
+    }
+    if (eyeType == 3) {
+        float width = mix(0.048, 0.19, pupilSize) + dilation;
+        return abs(iris.x) / width + pow(abs(iris.y) / 0.80, 1.6);
+    }
+    if (eyeType == 4) {
+        vec2 d = abs(iris) / vec2(0.67, mix(0.085, 0.24, pupilSize) + dilation);
+        return pow(d.x, 5.0) + pow(d.y, 3.3);
+    }
+    if (eyeType == 5) {
+        float x = iris.x / 0.68;
+        float wShape = 0.42 * abs(abs(x) - 0.50) - 0.11;
+        return length(vec2(x, (iris.y - wShape) / (mix(0.09, 0.23, pupilSize) + dilation)));
+    }
+    float width = mix(0.13, 0.34, pupilSize) + dilation;
+    return length(iris / vec2(width, 0.64 + 0.06 * bass));
+}
+
+vec4 renderEye(vec2 p, float side, vec3 bands, vec2 accent, float blink, float pixel) {
     float radius = length(p);
     float socket = 1.0 - smoothstep(1.02 - pixel, 1.02 + pixel, radius);
     if (socket <= 0.0) return vec4(0.0);
@@ -127,11 +214,13 @@ vec4 renderEye(vec2 p, float side, vec3 bands, float blink, float pixel) {
     float treble = bands.z;
     float level = peakBand(bands);
     float t = TIME;
+    float action = audioActions * glanceAmount(accent.x);
     vec2 drift = 0.038 * motion * vec2(sin(t * 0.73), cos(t * 0.91));
-    vec2 gaze = vec2(gazeX, gazeY) * vec2(0.28, 0.20) + drift + musicalGaze(bands, level);
+    vec2 gaze = vec2(gazeX, gazeY) * vec2(0.28, 0.20) + drift
+              + musicalGaze(bands, level) + accentGaze(bands, accent, t) + randomGaze(t);
     gaze.x -= side * 0.068;
     gaze = clamp(gaze, vec2(-0.40, -0.32), vec2(0.40, 0.32));
-    vec2 iris = (p - gaze) / vec2(0.79, 0.86);
+    vec2 iris = (p - gaze) / irisScale();
     float r = length(iris);
     float theta = atan(iris.y, iris.x + 0.00001);
     float curl = (0.20 + 0.18 * mids) * sin(11.0 * r - side * 2.0 * theta - t * motion * 0.9);
@@ -140,19 +229,20 @@ vec4 renderEye(vec2 p, float side, vec3 bands, float blink, float pixel) {
     float veins = pow(max(0.0, 0.50 + 0.35 * fibers + 0.15 * fine), 2.2);
     float lace = 0.5 + 0.5 * cos(21.0 * r + 3.0 * sin(8.0 * theta));
     float irisEdge = 1.0 - smoothstep(0.84, 1.01, r);
-    float innerLight = 0.42 * exp(-36.0 * abs(r - (0.43 + 0.22 * bass)));
+    float innerLight = 0.42 * exp(-36.0 * abs(r - (0.43 + 0.22 * bass + 0.15 * action)));
     float shimmer = 0.43 * treble * veins * lace;
 
     vec3 tint = irisTint(bands, level);
     vec3 bright = mix(tint, vec3(0.67, 0.94, 1.0), 0.25 * treble);
     float hemisphere = sqrt(max(0.0, 1.0 - dot(p, p)));
-    vec3 rgb = vec3(0.003, 0.012, 0.019) * (0.2 + hemisphere);
-    rgb += bright * (0.055 + 0.58 * veins + 0.13 * lace + innerLight + shimmer)
+    vec3 background = vec3(0.003, 0.012, 0.019);
+    if (eyeType == 2) background = mix(background, vec3(0.65, 0.58, 0.51), 1.0 - irisEdge);
+    vec3 rgb = background * (0.2 + hemisphere);
+    rgb += bright * (0.055 + 0.58 * veins + 0.13 * lace + innerLight + shimmer + 0.14 * action)
          * irisEdge * (0.45 + 0.55 * hemisphere) * (0.66 + 0.52 * bass);
 
-    float pupilWidth = mix(0.13, 0.34, pupilSize) + 0.115 * bass;
-    float pupilRadius = length(iris / vec2(pupilWidth, 0.64 + 0.06 * bass));
-    float pupilEdge = max(0.035, pixel / pupilWidth);
+    float pupilRadius = pupilDistance(iris, bass, action);
+    float pupilEdge = max(0.035, 6.0 * pixel);
     rgb *= mix(0.028, 1.0, smoothstep(1.0 - pupilEdge, 1.0 + pupilEdge, pupilRadius));
 
     // The reflection stays on the globe as the iris moves underneath it.
@@ -161,6 +251,7 @@ vec4 renderEye(vec2 p, float side, vec3 bands, float blink, float pixel) {
     rgb += vec3(0.61, 0.91, 1.0) * reflection * (0.30 + 0.42 * treble);
 
     float opening = eyeOpening * (1.0 - blink);
+    if (eyeType == 1 || eyeType == 2) opening *= 0.80;
     float lid = 1.0 - smoothstep(opening - 2.0 * pixel, opening + pixel,
                                  abs(p.y) + 0.21 * p.x * p.x);
     float visible = lid * smoothstep(0.0, 0.09, opening);
@@ -185,6 +276,13 @@ void main() {
         return;
     }
 
+    vec3 accent = IMG_NORM_PIXEL(gesture, vec2(0.5)).rgb;
+    if (PASSINDEX == 2) {
+        float dt = clamp(TIMEDELTA, 0.001, 0.10);
+        gl_FragColor = vec4(updateGesture(accent, peakBand(bands), dt), 1.0);
+        return;
+    }
+
     vec2 canvas = isf_FragNormCoord - 0.5;
     float aspect = RENDERSIZE.x / max(RENDERSIZE.y, 1.0);
     canvas.x *= aspect;
@@ -197,5 +295,5 @@ void main() {
     vec2 eye = (canvas - vec2(side * separation, 0.0)) / vec2(radius, yRadius);
 
     float feather = 1.0 / max(1.0, RENDERSIZE.y * yRadius);
-    gl_FragColor = renderEye(eye, mix(side, 1.0, single), bands, blinkClosure(blink.y), feather);
+    gl_FragColor = renderEye(eye, mix(side, 1.0, single), bands, accent.yz, blinkClosure(blink.y), feather);
 }
