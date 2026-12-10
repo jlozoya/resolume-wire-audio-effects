@@ -29,6 +29,7 @@ Usa **`eyeType`** para elegir **Pez**, **Gato**, **Humano**, **Reptil**, **Cabra
 - **`dropDilation`** viene apagado. Actívalo para que la pupila crezca durante aproximadamente un segundo cuando un ataque fuerte de graves sigue a una bajada breve de graves. Para probarlo sin música, pon **`testBand`** en **0**, deja **`testPulse`** en **0** durante un segundo y súbelo de golpe.
 - **`audioBlink`** viene en **0**. En **Gato**, **Humano** y **Cabra**, súbelo para que los ataques fuertes cierren brevemente los ojos. En **1** el parpadeo puede cerrarlos por completo.
 - **`irisColor`** abre el selector manual. Para usar exactamente ese color, pon **`autoColor`** y **`hueBlend`** en **0**. **`autoColor`** mezcla los colores de las bandas según la música y vuelve al color manual cuando baja la energía.
+- Activa **`irisMandala`** para dibujar una mándala dentro del iris. El trazo empieza en los pétalos interiores y completa los anillos exteriores en unos tres segundos. Las rosetas giran incluso en silencio. Los graves expanden los anillos, los medios abren los pétalos y los agudos resaltan los puntos exteriores. El patrón usa el color manual o el RGB automático.
 - Para probar sin música, pon **`autoColor`** y **`testPulse`** en **1**. Cambia **`testBand`** entre **0**, **0.5** y **1**. Para probar el parpadeo, sube **`audioBlink`**, devuelve **`testPulse`** a **0**, espera un segundo y súbelo de golpe.
 
 ## Probar con el audio de Windows

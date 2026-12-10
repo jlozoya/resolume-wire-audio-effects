@@ -9,6 +9,7 @@
     {"TARGET":"activity","WIDTH":"1","HEIGHT":"1","PERSISTENT":true,"FLOAT":true},
     {"TARGET":"gesture","WIDTH":"1","HEIGHT":"1","PERSISTENT":true,"FLOAT":true},
     {"TARGET":"dropState","WIDTH":"1","HEIGHT":"1","PERSISTENT":true,"FLOAT":true},
+    {"TARGET":"mandalaState","WIDTH":"1","HEIGHT":"1","PERSISTENT":true,"FLOAT":true},
     {}
   ],
   "INPUTS": [
@@ -33,7 +34,8 @@
     {"NAME":"audioActions","LABEL":"Acciones musicales","TYPE":"float","DEFAULT":0.8,"MIN":0,"MAX":1},
     {"NAME":"randomLook","LABEL":"Miradas aleatorias","TYPE":"bool","DEFAULT":false},
     {"NAME":"randomInterval","LABEL":"Intervalo de miradas (s)","TYPE":"float","DEFAULT":4,"MIN":2,"MAX":12},
-    {"NAME":"dropDilation","LABEL":"Dilatar pupila en el drop","TYPE":"bool","DEFAULT":false}
+    {"NAME":"dropDilation","LABEL":"Dilatar pupila en el drop","TYPE":"bool","DEFAULT":false},
+    {"NAME":"irisMandala","LABEL":"Mándalas en el iris","TYPE":"bool","DEFAULT":false}
   ]
 }*/
 
@@ -136,6 +138,36 @@ vec3 irisTint(vec3 bands, float level) {
     return mix(manualTint, rgbTint, autoColor * smoothstep(0.025, 0.22, level));
 }
 
+float mandalaLine(float distance, float width, float pixel) {
+    return 1.0 - smoothstep(width, width + 1.6 * pixel, abs(distance));
+}
+
+vec2 mandalaPattern(float radius, float theta, float time, float side, vec3 bands, float pixel) {
+    float turn = theta - side * (0.34 * time + 0.24 * sin(0.71 * time));
+    float counterTurn = theta + side * 0.22 * time;
+    float breath = 0.019 * sin(1.75 * time) + 0.045 * bands.x;
+    float petals = 0.5 + 0.5 * cos(8.0 * turn);
+    float lace = 0.5 + 0.5 * cos(16.0 * counterTurn);
+
+    // Use two rotating rosettes, with a ring of 16 beads between the outer lines.
+    float flowerRadius = 0.51 + breath + (0.18 + 0.047 * bands.y) * petals;
+    float outerRadius = 0.77 + 0.5 * breath + 0.115 * lace;
+    float flower = mandalaLine(radius - flowerRadius, 0.012, pixel);
+    flower = max(flower, 0.78 * mandalaLine(radius - flowerRadius + 0.055, 0.008, pixel));
+    float rim = mandalaLine(radius - outerRadius, 0.011, pixel);
+    rim = max(rim, 0.65 * mandalaLine(radius - 0.938, 0.009, pixel));
+    float bead = mandalaLine(radius - 0.90 - 0.36 * breath, 0.015 + 0.009 * bands.z, pixel)
+               * smoothstep(0.84, 0.97, lace);
+    return vec2(max(flower, 0.88 * rim), bead);
+}
+
+float mandalaReveal(float radius, float theta, float progress) {
+    // Reveal the inner petals first and draw each ring around the iris.
+    float sweep = fract(theta * 0.159154943 + 0.5);
+    float start = clamp((radius - 0.36) * 1.03 + 0.16 * sweep, 0.035, 0.875);
+    return smoothstep(start, start + 0.10, progress);
+}
+
 const float blinkDuration = 0.23;
 
 bool hasEyelids() {
@@ -226,7 +258,8 @@ float pupilDistance(vec2 iris, float bass, float accent, float drop) {
     return length(iris / vec2(width, 0.64 + 0.06 * bass));
 }
 
-vec4 renderEye(vec2 p, float side, vec3 bands, vec2 accent, float blink, float drop, float pixel) {
+vec4 renderEye(vec2 p, float side, vec3 bands, vec2 accent, float blink, float drop,
+               float mandalaProgress, float pixel) {
     float radius = length(p);
     float socket = 1.0 - smoothstep(1.02 - pixel, 1.02 + pixel, radius);
     if (socket <= 0.0) return vec4(0.0);
@@ -266,12 +299,21 @@ vec4 renderEye(vec2 p, float side, vec3 bands, vec2 accent, float blink, float d
     vec3 background = vec3(0.003, 0.012, 0.019);
     if (eyeType == 2) background = mix(background, vec3(0.65, 0.58, 0.51), 1.0 - irisEdge);
     vec3 rgb = background * (0.2 + hemisphere);
+    float reveal = mandalaReveal(r, theta * side, mandalaProgress);
+    float fiberVisibility = mix(1.0, 0.34, reveal);
     rgb += bright * (0.055 + 0.58 * veins + 0.13 * lace + innerLight + shimmer + 0.14 * action)
-         * irisEdge * (0.45 + 0.55 * hemisphere) * (0.66 + 0.52 * bass);
+         * irisEdge * (0.45 + 0.55 * hemisphere) * (0.66 + 0.52 * bass) * fiberVisibility;
 
     float pupilRadius = pupilDistance(iris, bass, action, drop);
     float pupilEdge = max(0.035, 6.0 * pixel);
-    rgb *= mix(0.028, 1.0, smoothstep(1.0 - pupilEdge, 1.0 + pupilEdge, pupilRadius));
+    float irisMask = smoothstep(1.0 - pupilEdge, 1.0 + pupilEdge, pupilRadius);
+    rgb *= mix(0.028, 1.0, irisMask);
+    if (reveal > 0.0) {
+        vec2 pattern = mandalaPattern(r, theta, t, side, bands, pixel);
+        vec3 pearl = mix(tint, vec3(1.0), 0.57);
+        vec3 ornament = bright * pattern.x * (0.72 + 0.26 * level) + pearl * pattern.y * 0.65;
+        rgb += ornament * reveal * irisMask * irisEdge * (0.58 + 0.42 * hemisphere);
+    }
 
     // The reflection stays on the globe as the iris moves underneath it.
     vec2 glint = (p - vec2(-0.32, 0.47)) / vec2(0.15, 0.085);
@@ -321,6 +363,14 @@ void main() {
         return;
     }
 
+    float mandalaProgress = IMG_NORM_PIXEL(mandalaState, vec2(0.5)).r;
+    if (PASSINDEX == 4) {
+        float dt = clamp(TIMEDELTA, 0.001, 0.10);
+        float stepSize = irisMandala ? dt / 2.8 : -dt / 0.65;
+        gl_FragColor = vec4(clamp(mandalaProgress + stepSize, 0.0, 1.0), 0.0, 0.0, 1.0);
+        return;
+    }
+
     vec2 canvas = isf_FragNormCoord - 0.5;
     float aspect = RENDERSIZE.x / max(RENDERSIZE.y, 1.0);
     canvas.x *= aspect;
@@ -334,5 +384,5 @@ void main() {
 
     float feather = 1.0 / max(1.0, RENDERSIZE.y * yRadius);
     gl_FragColor = renderEye(eye, mix(side, 1.0, single), bands, accent.yz,
-                            blinkClosure(blink.y), dropAmount(drop.z), feather);
+                            blinkClosure(blink.y), dropAmount(drop.z), mandalaProgress, feather);
 }
