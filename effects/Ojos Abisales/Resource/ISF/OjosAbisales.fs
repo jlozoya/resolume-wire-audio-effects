@@ -8,6 +8,7 @@
     {"TARGET":"envelope","WIDTH":"1","HEIGHT":"1","PERSISTENT":true,"FLOAT":true},
     {"TARGET":"activity","WIDTH":"1","HEIGHT":"1","PERSISTENT":true,"FLOAT":true},
     {"TARGET":"gesture","WIDTH":"1","HEIGHT":"1","PERSISTENT":true,"FLOAT":true},
+    {"TARGET":"dropState","WIDTH":"1","HEIGHT":"1","PERSISTENT":true,"FLOAT":true},
     {}
   ],
   "INPUTS": [
@@ -31,7 +32,8 @@
     {"NAME":"eyeType","LABEL":"Tipo de ojo","TYPE":"long","VALUES":[0,1,2,3,4,5],"LABELS":["Pez","Gato","Humano","Reptil","Cabra","Pulpo"],"DEFAULT":0},
     {"NAME":"audioActions","LABEL":"Acciones musicales","TYPE":"float","DEFAULT":0.8,"MIN":0,"MAX":1},
     {"NAME":"randomLook","LABEL":"Miradas aleatorias","TYPE":"bool","DEFAULT":false},
-    {"NAME":"randomInterval","LABEL":"Intervalo de miradas (s)","TYPE":"float","DEFAULT":4,"MIN":2,"MAX":12}
+    {"NAME":"randomInterval","LABEL":"Intervalo de miradas (s)","TYPE":"float","DEFAULT":4,"MIN":2,"MAX":12},
+    {"NAME":"dropDilation","LABEL":"Dilatar pupila en el drop","TYPE":"bool","DEFAULT":false}
   ]
 }*/
 
@@ -136,8 +138,12 @@ vec3 irisTint(vec3 bands, float level) {
 
 const float blinkDuration = 0.23;
 
+bool hasEyelids() {
+    return eyeType == 1 || eyeType == 2 || eyeType == 4;
+}
+
 vec3 updateBlink(vec3 previous, float level, float dt) {
-    if (audioBlink <= 0.0) return vec3(level, 0.0, 0.0);
+    if (!hasEyelids() || audioBlink <= 0.0) return vec3(level, 0.0, 0.0);
     float average = mix(previous.x, level, 1.0 - exp(-dt / 0.38));
     float remaining = max(0.0, previous.y - dt);
     float cooldown = max(0.0, previous.z - dt);
@@ -152,6 +158,28 @@ float blinkClosure(float remaining) {
     float elapsed = blinkDuration - remaining;
     return audioBlink * smoothstep(0.0, 0.060, elapsed)
          * (1.0 - smoothstep(0.085, blinkDuration, elapsed));
+}
+
+const float dropDuration = 1.05;
+
+vec3 updateDrop(vec3 previous, float bass, float dt) {
+    if (!dropDilation) return vec3(bass, 0.0, 0.0);
+    float baseline = mix(previous.x, bass, 1.0 - exp(-dt / 0.42));
+    // Keep the detector armed briefly while a sharp attack crosses the threshold.
+    float quiet = bass < 0.11 ? min(previous.y + dt, 0.86) : max(previous.y - 2.0 * dt, 0.0);
+    float remaining = max(0.0, previous.z - dt);
+    if (remaining <= 0.0 && previous.y >= 0.55 && bass >= 0.22 && bass - previous.x >= 0.12) {
+        quiet = 0.0;
+        remaining = dropDuration;
+    }
+    return vec3(baseline, quiet, remaining);
+}
+
+float dropAmount(float remaining) {
+    if (!dropDilation) return 0.0;
+    float elapsed = dropDuration - remaining;
+    return smoothstep(0.0, 0.075, elapsed)
+         * (1.0 - smoothstep(0.25, dropDuration, elapsed));
 }
 
 float crosshair(vec2 p, float feather) {
@@ -172,8 +200,8 @@ vec2 irisScale() {
 }
 
 // Species change the pupil silhouette without shifting the projection guides.
-float pupilDistance(vec2 iris, float bass, float accent) {
-    float dilation = 0.115 * bass + 0.043 * accent;
+float pupilDistance(vec2 iris, float bass, float accent, float drop) {
+    float dilation = 0.115 * bass + 0.043 * accent + 0.20 * drop;
     if (eyeType == 1) {
         float width = mix(0.060, 0.255, pupilSize) + dilation;
         return length(iris / vec2(width, 0.79 + 0.05 * bass));
@@ -198,7 +226,7 @@ float pupilDistance(vec2 iris, float bass, float accent) {
     return length(iris / vec2(width, 0.64 + 0.06 * bass));
 }
 
-vec4 renderEye(vec2 p, float side, vec3 bands, vec2 accent, float blink, float pixel) {
+vec4 renderEye(vec2 p, float side, vec3 bands, vec2 accent, float blink, float drop, float pixel) {
     float radius = length(p);
     float socket = 1.0 - smoothstep(1.02 - pixel, 1.02 + pixel, radius);
     if (socket <= 0.0) return vec4(0.0);
@@ -241,7 +269,7 @@ vec4 renderEye(vec2 p, float side, vec3 bands, vec2 accent, float blink, float p
     rgb += bright * (0.055 + 0.58 * veins + 0.13 * lace + innerLight + shimmer + 0.14 * action)
          * irisEdge * (0.45 + 0.55 * hemisphere) * (0.66 + 0.52 * bass);
 
-    float pupilRadius = pupilDistance(iris, bass, action);
+    float pupilRadius = pupilDistance(iris, bass, action, drop);
     float pupilEdge = max(0.035, 6.0 * pixel);
     rgb *= mix(0.028, 1.0, smoothstep(1.0 - pupilEdge, 1.0 + pupilEdge, pupilRadius));
 
@@ -250,11 +278,14 @@ vec4 renderEye(vec2 p, float side, vec3 bands, vec2 accent, float blink, float p
     float reflection = exp(-2.2 * dot(glint, glint));
     rgb += vec3(0.61, 0.91, 1.0) * reflection * (0.30 + 0.42 * treble);
 
-    float opening = eyeOpening * (1.0 - blink);
-    if (eyeType == 1 || eyeType == 2) opening *= 0.80;
-    float lid = 1.0 - smoothstep(opening - 2.0 * pixel, opening + pixel,
-                                 abs(p.y) + 0.21 * p.x * p.x);
-    float visible = lid * smoothstep(0.0, 0.09, opening);
+    float visible = 1.0;
+    if (hasEyelids()) {
+        float opening = eyeOpening * (1.0 - blink);
+        if (eyeType == 1 || eyeType == 2) opening *= 0.80;
+        float lid = 1.0 - smoothstep(opening - 2.0 * pixel, opening + pixel,
+                                     abs(p.y) + 0.21 * p.x * p.x);
+        visible = lid * smoothstep(0.0, 0.09, opening);
+    }
     return vec4(clamp(rgb, 0.0, 1.0) * visible * socket, socket);
 }
 
@@ -283,6 +314,13 @@ void main() {
         return;
     }
 
+    vec3 drop = IMG_NORM_PIXEL(dropState, vec2(0.5)).rgb;
+    if (PASSINDEX == 3) {
+        float dt = clamp(TIMEDELTA, 0.001, 0.10);
+        gl_FragColor = vec4(updateDrop(drop, bands.x, dt), 1.0);
+        return;
+    }
+
     vec2 canvas = isf_FragNormCoord - 0.5;
     float aspect = RENDERSIZE.x / max(RENDERSIZE.y, 1.0);
     canvas.x *= aspect;
@@ -295,5 +333,6 @@ void main() {
     vec2 eye = (canvas - vec2(side * separation, 0.0)) / vec2(radius, yRadius);
 
     float feather = 1.0 / max(1.0, RENDERSIZE.y * yRadius);
-    gl_FragColor = renderEye(eye, mix(side, 1.0, single), bands, accent.yz, blinkClosure(blink.y), feather);
+    gl_FragColor = renderEye(eye, mix(side, 1.0, single), bands, accent.yz,
+                            blinkClosure(blink.y), dropAmount(drop.z), feather);
 }
