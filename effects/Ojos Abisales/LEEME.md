@@ -13,6 +13,7 @@ Fuente ISF para ossia score con seis rostros animados, ojos reactivos y fondo tr
 
 Elige el rostro en **faceType**. Para ver el gato, selecciona **Gato**. Activa **eyesOnly** para proyectar solo los ojos del tipo elegido y usar **outputMode**. Desactívalo para volver al rostro completo. Con el rostro activo, **eyeScale** escala toda la cabeza, **positionX** y **positionY** la desplazan y **eyeSeparation** ajusta los ojos dentro de la cara.
 
+- **ornaments** ajusta la opacidad de los abanicos laterales. En 0 quedan ocultos para proyectar solo la silueta del rostro. En 0.75 acompañan el movimiento del audio. El modo **eyesOnly** siempre los oculta.
 - **kickWaves** controla la intensidad de las ondas de color del bombo. Empieza en 0.8 y se apaga en 0. Cada ataque de graves lanza una onda desde el centro hacia el borde del rostro en 0.64 segundos. Se pueden superponer hasta cuatro ondas. Otros ataques de subgraves también pueden activarlas. Para probar sin música, pon **testBand** en 0 y alterna **testPulse** entre 0 y 1 al ritmo del bombo. Déjalo en 0 para volver al audio.
 - **windStrength** regula el viento de 0 a 1. Prueba 0.65 para una brisa continua o 0 para inmovilizar el pelo y los bigotes.
 - **windDirection** inclina los mechones a la izquierda en −1 y a la derecha en 1. En 0 solo ondulan.
@@ -21,7 +22,16 @@ Elige el rostro en **faceType**. Para ver el gato, selecciona **Gato**. Activa *
 
 ## Tipos de rostro
 
-Usa **`faceType`** para elegir **Pez**, **Gato**, **Humano**, **Reptil**, **Cabra** o **Pulpo**. Pez tiene colmillos y señuelo luminoso, Gato lleva bigotes y pelaje al viento, Humano es una máscara luminosa, Reptil tiene escamas y lengua bífida, Cabra lleva cuernos y barba y Pulpo tiene ocho brazos móviles. Humano añade esclerótica, Cabra usa una pupila horizontal y Pulpo una pupila en W. Las guías de alineación conservan la posición y el tamaño de referencia cuando cambias de tipo.
+El selector **faceType** conserva los seis tipos. La luz se calcula en tiempo real a partir del relieve de cada superficie. El shader incluye todos los diseños y funciona sin texturas externas.
+
+| Tipo | Diseño |
+|---|---|
+| Pez | Pez abisal con placas branquiales, colmillos y señuelo luminoso. |
+| Gato | Mechones iridiscentes, bigotes al viento y diadema. |
+| Humano | Guardián de armadura oscura, visera iluminada y corona dorada. |
+| Reptil | Víbora con escamas en relieve, lengua bífida y crestas. |
+| Cabra | Cuernos estriados, disco solar, barba y pupila horizontal. |
+| Pulpo | Manto bioluminiscente, ocho brazos con ventosas y pupila en W. |
 
 **Gato**, **Humano** y **Cabra** tienen párpados. **Pez**, **Reptil** (estilo serpiente) y **Pulpo** conservan la apertura natural al cambiar **`eyeOpening`** o **`audioBlink`**.
 
