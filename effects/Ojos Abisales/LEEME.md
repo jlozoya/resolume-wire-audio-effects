@@ -1,6 +1,6 @@
 # Ojos Abisales
 
-Fuente ISF para ossia score, pensada para proyectar dos ojos sobre un pez de estética abisal. Analiza graves, medios y agudos para mover la mirada y modular el iris. Los dos ojos conservan movimiento suave en silencio y la textura tiene fondo transparente fuera de las órbitas.
+Fuente ISF para ossia score con seis rostros animados, ojos reactivos y fondo transparente para mapping.
 
 ## En ossia score
 
@@ -9,18 +9,19 @@ Fuente ISF para ossia score, pensada para proyectar dos ojos sobre un pez de est
 3. Ajusta **audioGain** con una sección fuerte de la mezcla y usa **audioMix** para limitar cuánto afecta la música a los ojos. Deja **testPulse** en **0** para usar sólo el audio.
 4. Pulsa **Play**. El intervalo sigue activo hasta que pulses **Stop** o dispares manualmente su final. En Arena, selecciona **Ojos Abisales** en **Sources > Spout Servers**. Si importaste sólo el shader, crea un dispositivo **Spout Output** en score y asígnalo en **Texture Out**.
 
-## Rostro de gato
+## Rostros y ondas de color
 
-Activa **catFace** para mostrar la cabeza completa con ojos de gato, orejas, hocico y bigotes. Al apagarlo se recuperan **eyeType** y **outputMode**. Con el rostro activo, **eyeScale** escala toda la cabeza, **positionX** y **positionY** la desplazan y **eyeSeparation** ajusta los ojos dentro de la cara.
+Elige **faceType** y activa **fullFace** para ver el rostro. Apaga **fullFace** para proyectar solo los ojos del mismo tipo y usar **outputMode**. Con el rostro activo, **eyeScale** escala toda la cabeza, **positionX** y **positionY** la desplazan y **eyeSeparation** ajusta los ojos dentro de la cara.
 
+- **kickWaves** controla la intensidad de las ondas de color del bombo. Empieza en 0.8 y se apaga en 0. Cada ataque de graves lanza una onda desde el centro hacia el borde del rostro en 0.64 segundos. Se pueden superponer hasta cuatro ondas. Otros ataques de subgraves también pueden activarlas. Para probar sin música, pon **testBand** en 0 y alterna **testPulse** entre 0 y 1 al ritmo del bombo. Déjalo en 0 para volver al audio.
 - **windStrength** regula el viento de 0 a 1. Prueba 0.65 para una brisa continua o 0 para inmovilizar el pelo y los bigotes.
 - **windDirection** inclina los mechones a la izquierda en −1 y a la derecha en 1. En 0 solo ondulan.
 - Los graves intensifican las ráfagas, los medios ondulan el pelo y los agudos iluminan las fibras. El rostro suaviza los cambios de banda con una entrada gradual y una salida más lenta. Los disparos de parpadeo y dilatación conservan su ritmo. Para probar sin música, sube **testPulse**, recorre **testBand** de 0 a 1 y devuelve **testPulse** a 0 al terminar.
 - Los controles de mirada, parpadeo, pupila, color y mándalas siguen actuando sobre los ojos.
 
-## Tipos de ojo
+## Tipos de rostro
 
-Usa **`eyeType`** para elegir **Pez**, **Gato**, **Humano**, **Reptil**, **Cabra** o **Pulpo**. Cada tipo tiene su propia forma de iris y pupila. Humano añade esclerótica, Cabra usa una pupila horizontal y Pulpo una pupila en W. Las guías de alineación conservan la posición y el tamaño de referencia cuando cambias de tipo.
+Usa **`faceType`** para elegir **Pez**, **Gato**, **Humano**, **Reptil**, **Cabra** o **Pulpo**. Pez tiene colmillos y señuelo luminoso, Gato lleva bigotes y pelaje al viento, Humano es una máscara luminosa, Reptil tiene escamas y lengua bífida, Cabra lleva cuernos y barba y Pulpo tiene ocho brazos móviles. Humano añade esclerótica, Cabra usa una pupila horizontal y Pulpo una pupila en W. Las guías de alineación conservan la posición y el tamaño de referencia cuando cambias de tipo.
 
 **Gato**, **Humano** y **Cabra** tienen párpados. **Pez**, **Reptil** (estilo serpiente) y **Pulpo** conservan la apertura natural al cambiar **`eyeOpening`** o **`audioBlink`**.
 
@@ -49,6 +50,8 @@ Con VB-CABLE, asigna **CABLE Input** como salida del navegador o reproductor en 
 Para escuchar al mismo tiempo, abre **Configuración > Sistema > Sonido > Más opciones de configuración de sonido**. En la pestaña **Grabación**, abre **CABLE Output > Propiedades > Escuchar**. Activa **Escuchar este dispositivo** y elige tus **Auriculares** en **Reproducir mediante este dispositivo**. Deja **CABLE Input** como la salida de la aplicación musical.
 
 ## Alineación sobre el pez
+
+Apaga **fullFace** para ajustar las órbitas de forma independiente del rostro.
 
 1. Activa **calibration** con un valor de **1**. Verás el contorno y el centro de cada ojo, en turquesa a la izquierda y ámbar a la derecha.
 2. Ajusta **eyeScale** para cambiar el tamaño de las órbitas. Con **positionX** y **positionY** puedes moverlas juntas. **eyeSeparation** controla la distancia entre centros como fracción del ancho de imagen. Ajusta estos controles mirando las guías.

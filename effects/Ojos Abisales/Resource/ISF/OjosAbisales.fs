@@ -1,7 +1,7 @@
 /*{
   "ISFVSN": "2",
   "CREDIT": "Fereachlv",
-  "DESCRIPTION": "Ojos reactivos y rostro de gato con pelaje al viento.",
+  "DESCRIPTION": "Seis rostros reactivos con ondas de color al ritmo del bombo.",
   "CATEGORIES": ["Generator"],
   "ALPHA": "premultiplied",
   "PASSES": [
@@ -10,6 +10,7 @@
     {"TARGET":"gesture","WIDTH":"1","HEIGHT":"1","PERSISTENT":true,"FLOAT":true},
     {"TARGET":"dropState","WIDTH":"1","HEIGHT":"1","PERSISTENT":true,"FLOAT":true},
     {"TARGET":"mandalaState","WIDTH":"1","HEIGHT":"1","PERSISTENT":true,"FLOAT":true},
+    {"TARGET":"kickState","WIDTH":"2","HEIGHT":"1","PERSISTENT":true,"FLOAT":true},
     {}
   ],
   "INPUTS": [
@@ -17,37 +18,38 @@
     {"NAME":"audioGain","LABEL":"Sensibilidad","TYPE":"float","DEFAULT":16,"MIN":1,"MAX":64},
     {"NAME":"audioMix","LABEL":"Respuesta al audio","TYPE":"float","DEFAULT":0.85,"MIN":0,"MAX":1},
     {"NAME":"testPulse","LABEL":"Prueba manual","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
-    {"NAME":"pupilSize","LABEL":"TamaÃ±o de pupila","TYPE":"float","DEFAULT":0.48,"MIN":0,"MAX":1},
+    {"NAME":"pupilSize","LABEL":"Tamaño de pupila","TYPE":"float","DEFAULT":0.48,"MIN":0,"MAX":1},
     {"NAME":"gazeX","LABEL":"Mirada horizontal","TYPE":"float","DEFAULT":0,"MIN":-1,"MAX":1},
     {"NAME":"gazeY","LABEL":"Mirada vertical","TYPE":"float","DEFAULT":0,"MIN":-1,"MAX":1},
     {"NAME":"eyeOpening","LABEL":"Apertura","TYPE":"float","DEFAULT":0.95,"MIN":0,"MAX":1},
     {"NAME":"motion","LABEL":"Movimiento","TYPE":"float","DEFAULT":0.45,"MIN":0,"MAX":1},
     {"NAME":"hueBlend","LABEL":"Turquesa a violeta","TYPE":"float","DEFAULT":0.1,"MIN":0,"MAX":1},
     {"NAME":"outputMode","LABEL":"Ojos: par a uno","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
-    {"NAME":"calibration","LABEL":"GuÃ­as de alineaciÃ³n","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
+    {"NAME":"calibration","LABEL":"Guías de alineación","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
     {"NAME":"audioGaze","LABEL":"Mirada reactiva","TYPE":"float","DEFAULT":0.8,"MIN":0,"MAX":1},
     {"NAME":"audioBlink","LABEL":"Parpadeo reactivo","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
     {"NAME":"irisColor","LABEL":"Color del iris","TYPE":"color","DEFAULT":[0.025,0.96,0.73,1]},
-    {"NAME":"autoColor","LABEL":"Color automÃ¡tico RGB","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
+    {"NAME":"autoColor","LABEL":"Color automático RGB","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
     {"NAME":"testBand","LABEL":"Prueba: graves, medios, agudos","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
-    {"NAME":"eyeType","LABEL":"Tipo de ojo","TYPE":"long","VALUES":[0,1,2,3,4,5],"LABELS":["Pez","Gato","Humano","Reptil","Cabra","Pulpo"],"DEFAULT":0},
+    {"NAME":"faceType","LABEL":"Tipo de rostro","TYPE":"long","VALUES":[0,1,2,3,4,5],"LABELS":["Pez","Gato","Humano","Reptil","Cabra","Pulpo"],"DEFAULT":0},
     {"NAME":"audioActions","LABEL":"Acciones musicales","TYPE":"float","DEFAULT":0.8,"MIN":0,"MAX":1},
     {"NAME":"randomLook","LABEL":"Miradas aleatorias","TYPE":"bool","DEFAULT":false},
     {"NAME":"randomInterval","LABEL":"Intervalo de miradas (s)","TYPE":"float","DEFAULT":4,"MIN":2,"MAX":12},
     {"NAME":"dropDilation","LABEL":"Dilatar pupila en el drop","TYPE":"bool","DEFAULT":false},
-    {"NAME":"irisMandala","LABEL":"MÃ¡ndalas en el iris","TYPE":"bool","DEFAULT":false},
+    {"NAME":"irisMandala","LABEL":"Mándalas en el iris","TYPE":"bool","DEFAULT":false},
     {"NAME":"irisIridescent","LABEL":"Colores iridiscentes","TYPE":"bool","DEFAULT":false},
-    {"NAME":"eyeScale","LABEL":"TamaÃ±o de los ojos","TYPE":"float","DEFAULT":1,"MIN":0.25,"MAX":1.65},
-    {"NAME":"positionX","LABEL":"PosiciÃ³n horizontal","TYPE":"float","DEFAULT":0,"MIN":-1,"MAX":1},
-    {"NAME":"positionY","LABEL":"PosiciÃ³n vertical","TYPE":"float","DEFAULT":0,"MIN":-1,"MAX":1},
-    {"NAME":"eyeSeparation","LABEL":"SeparaciÃ³n entre centros","TYPE":"float","DEFAULT":0.494,"MIN":0,"MAX":0.90},
-    {"NAME":"catFace","LABEL":"Rostro de gato","TYPE":"bool","DEFAULT":false},
+    {"NAME":"eyeScale","LABEL":"Tamaño de los ojos","TYPE":"float","DEFAULT":1,"MIN":0.25,"MAX":1.65},
+    {"NAME":"positionX","LABEL":"Posición horizontal","TYPE":"float","DEFAULT":0,"MIN":-1,"MAX":1},
+    {"NAME":"positionY","LABEL":"Posición vertical","TYPE":"float","DEFAULT":0,"MIN":-1,"MAX":1},
+    {"NAME":"eyeSeparation","LABEL":"Separación entre centros","TYPE":"float","DEFAULT":0.494,"MIN":0,"MAX":0.90},
+    {"NAME":"fullFace","LABEL":"Rostro completo","TYPE":"bool","DEFAULT":false},
     {"NAME":"windStrength","LABEL":"Intensidad del viento","TYPE":"float","DEFAULT":0.65,"MIN":0,"MAX":1},
-    {"NAME":"windDirection","LABEL":"DirecciÃ³n del viento","TYPE":"float","DEFAULT":1,"MIN":-1,"MAX":1}
+    {"NAME":"windDirection","LABEL":"Dirección del viento","TYPE":"float","DEFAULT":1,"MIN":-1,"MAX":1},
+    {"NAME":"kickWaves","LABEL":"Ondas de bombo","TYPE":"float","DEFAULT":0.8,"MIN":0,"MAX":1}
   ]
 }*/
 
-int selectedEye() { return catFace ? 1 : eyeType; }
+
 
 float energy(float rawLevel) {
     float level = max(rawLevel * audioGain - 0.025, 0.0);
@@ -195,7 +197,7 @@ float mandalaReveal(float radius, float theta, float progress) {
 const float blinkDuration = 0.23;
 
 bool hasEyelids() {
-    return selectedEye() == 1 || selectedEye() == 2 || selectedEye() == 4;
+    return faceType == 1 || faceType == 2 || faceType == 4;
 }
 
 vec3 updateBlink(vec3 previous, float level, float dt) {
@@ -247,33 +249,33 @@ float crosshair(vec2 p, float feather) {
 }
 
 vec2 irisScale() {
-    if (selectedEye() == 1) return vec2(0.79, 0.84);
-    if (selectedEye() == 2) return vec2(0.57, 0.72);
-    if (selectedEye() == 3) return vec2(0.89, 0.92);
-    if (selectedEye() == 4) return vec2(0.82, 0.78);
-    if (selectedEye() == 5) return vec2(0.89, 0.80);
+    if (faceType == 1) return vec2(0.79, 0.84);
+    if (faceType == 2) return vec2(0.57, 0.72);
+    if (faceType == 3) return vec2(0.89, 0.92);
+    if (faceType == 4) return vec2(0.82, 0.78);
+    if (faceType == 5) return vec2(0.89, 0.80);
     return vec2(0.79, 0.86);
 }
 
 // Species change the pupil silhouette without shifting the projection guides.
 float pupilDistance(vec2 iris, float bass, float accent, float drop) {
     float dilation = 0.115 * bass + 0.043 * accent + 0.20 * drop;
-    if (selectedEye() == 1) {
+    if (faceType == 1) {
         float width = mix(0.060, 0.255, pupilSize) + dilation;
         return length(iris / vec2(width, 0.79 + 0.05 * bass));
     }
-    if (selectedEye() == 2) {
+    if (faceType == 2) {
         return length(iris * vec2(1.0, 1.13)) / (mix(0.16, 0.49, pupilSize) + dilation);
     }
-    if (selectedEye() == 3) {
+    if (faceType == 3) {
         float width = mix(0.048, 0.19, pupilSize) + dilation;
         return abs(iris.x) / width + pow(abs(iris.y) / 0.80, 1.6);
     }
-    if (selectedEye() == 4) {
+    if (faceType == 4) {
         vec2 d = abs(iris) / vec2(0.67, mix(0.085, 0.24, pupilSize) + dilation);
         return pow(d.x, 5.0) + pow(d.y, 3.3);
     }
-    if (selectedEye() == 5) {
+    if (faceType == 5) {
         float x = iris.x / 0.68;
         float wShape = 0.42 * abs(abs(x) - 0.50) - 0.11;
         return length(vec2(x, (iris.y - wShape) / (mix(0.09, 0.23, pupilSize) + dilation)));
@@ -321,7 +323,7 @@ vec4 renderEye(vec2 p, float side, vec3 bands, vec2 accent, float blink, float d
     vec3 bright = mix(tint, vec3(0.67, 0.94, 1.0), 0.25 * treble);
     float hemisphere = sqrt(max(0.0, 1.0 - dot(p, p)));
     vec3 background = vec3(0.003, 0.012, 0.019);
-    if (selectedEye() == 2) background = mix(background, vec3(0.65, 0.58, 0.51), 1.0 - irisEdge);
+    if (faceType == 2) background = mix(background, vec3(0.65, 0.58, 0.51), 1.0 - irisEdge);
     vec3 rgb = background * (0.2 + hemisphere);
     float reveal = mandalaReveal(r, theta * side, mandalaProgress);
     float fiberVisibility = mix(1.0, 0.34, reveal);
@@ -347,12 +349,50 @@ vec4 renderEye(vec2 p, float side, vec3 bands, vec2 accent, float blink, float d
     float visible = 1.0;
     if (hasEyelids()) {
         float opening = eyeOpening * (1.0 - blink);
-        if (selectedEye() == 1 || selectedEye() == 2) opening *= 0.80;
+        if (faceType == 1 || faceType == 2) opening *= 0.80;
         float lid = 1.0 - smoothstep(opening - 2.0 * pixel, opening + pixel,
                                      abs(p.y) + 0.21 * p.x * p.x);
         visible = lid * smoothstep(0.0, 0.09, opening);
     }
     return vec4(clamp(rgb, 0.0, 1.0) * visible * socket, socket);
+}
+
+// Two texels store the onset detector and four independent wave lifetimes.
+const float waveLife = 0.64;
+vec4 updateKicks(vec4 detector, vec4 remaining, float dt) {
+    vec2 bins = IMG_SIZE(spectrum);
+    float low = 0.0;
+    if (bins.x >= 2.0 && bins.y >= 1.0)
+        low = bandPeak(bins, vec2(0.001, 0.006));
+    low = audioMix * max(low, testPulse * max(0.0, 1.0 - 2.0 * testBand));
+    float fast = mix(detector.x, low, 1.0 - exp(-dt / 0.017));
+    float slow = mix(detector.y, fast, 1.0 - exp(-dt / 0.105));
+    float cooldown = max(0.0, detector.z - dt);
+    bool hit = cooldown <= 0.0 && fast > 0.105 && fast - detector.x > 0.6 * dt
+            && fast - slow > 0.066 + 0.13 * slow;
+    if (isf_FragNormCoord.x < 0.5) {
+        return vec4(fast, slow, hit ? 0.16 : cooldown,
+                    mod(detector.w + (hit ? 1.0 : 0.0), 6.0));
+    }
+    vec4 tails = max(vec4(0.0), remaining - dt);
+    return hit ? vec4(waveLife, tails.xyz) : tails;
+}
+
+vec3 kickFur(vec3 fur, float radius, float grain, vec4 tails, float beat) {
+    for (int i = 0; i < 4; ++i) {
+        if (tails[i] <= 0.0) break;
+        float age = 1.0 - tails[i] / waveLife;
+        float d = radius - 1.31 * age;
+        float fade = smoothstep(0.0, 0.12, age) * (1.0 - smoothstep(0.80, 1.0, age));
+        float halo = exp(-46.0 * d*d);
+        float crest = exp(-230.0 * d*d);
+        float phase = (beat - float(i)) * 2.0943951 + 5.5*age + 8.0*d;
+        vec3 pigment = 0.5 + 0.5*cos(phase + vec3(0.0,4.19,2.09));
+        vec3 light = pigment*pigment * (0.68 + 0.73*grain)
+                   + vec3(0.37,0.42,0.49) * crest * grain;
+        fur = mix(fur, light, kickWaves * fade * (0.54*halo + 0.46*crest));
+    }
+    return fur;
 }
 
 // Coordinates in half-heights. The roots stay on the skull while the tips
@@ -412,6 +452,12 @@ vec4 renderCat(vec2 p, vec3 bands, vec2 accent, float blink, float drop,
              + ice * tips * (0.12+0.45*bands.z) * silk;
     fur *= 0.64+0.36*hairs;
     fur += (0.12+0.23*bands.z)*pow(hairs,5.0)*mix(dye,vec3(1.0),0.56);
+    if (kickWaves > 0.0 && head > 0.0) {
+        vec4 tails = IMG_NORM_PIXEL(kickState, vec2(0.75,0.5));
+        float beat = IMG_NORM_PIXEL(kickState, vec2(0.25,0.5)).w;
+        float distanceFromCenter = r + 0.022*curl + 0.009*lock;
+        fur = kickFur(fur, distanceFromCenter, 0.43*silk + 0.33*hairs + 0.24*shine, tails, beat);
+    }
     float alpha = max(head,pinna);
     vec3 rgb = mix(earRGB*pinna, fur, head);
 
@@ -462,6 +508,167 @@ vec4 renderCat(vec2 p, vec3 bands, vec2 accent, float blink, float drop,
     return vec4(clamp(rgb,0.0,1.0),alpha);
 }
 
+// Symmetric face coordinates. Negative distances are inside the silhouette.
+float oval(vec2 p, vec2 center, vec2 axes) {
+    return (length((p-center)/axes)-1.0)*min(axes.x,axes.y);
+}
+
+float ink(float d, float width) {
+    return 1.0-smoothstep(0.0,width,abs(d));
+}
+
+vec4 renderFace(vec2 p, vec3 bands, vec2 accent, float blink, float drop,
+                float progress, float px) {
+    if (faceType == 1) return renderCat(p,bands,accent,blink,drop,progress,px);
+    if (abs(p.x)>1.5 || abs(p.y)>1.25) return vec4(0.0);
+    vec2 b = vec2(abs(p.x),p.y);
+    float side = p.x < 0.0 ? -1.0 : 1.0;
+    float x = b.x, y = b.y;
+    float t = TIME*1.04719755;
+    float sway = windStrength*(0.045+0.035*bands.x)*sin(2.0*t+5.0*y+side);
+    vec3 cyan = vec3(0.05,0.87,1.0);
+    vec3 pink = vec3(1.0,0.095,0.48);
+    vec3 amber = vec3(1.0,0.65,0.14);
+    vec3 dark = vec3(0.028,0.008,0.076);
+    float angle = atan(y,x+0.00001);
+    float r = length(b);
+    float grain = 0.5+0.5*sin(38.0*r+4.0*sin(8.0*angle)-t);
+    vec3 dye = 0.5+0.5*cos(4.0*r+2.0*angle+vec3(0.0,4.19,2.09)+bands.y);
+    vec2 eyeCenter = vec2(0.36,0.08);
+    vec2 eyeAxes = vec2(0.21,0.16);
+    float slope = 0.0;
+    float d;
+    vec3 skin;
+    vec3 detail = vec3(0.0);
+    float shade = 1.0;
+    if (faceType == 0) {
+        // Anglerfish with a flexible lure, fin rays and two rows of fangs.
+        d = oval(b,vec2(0.0,-0.14),vec2(0.87,0.73));
+        eyeCenter = vec2(0.43,0.14);
+        eyeAxes = vec2(0.225,0.205);
+        float fin = max(0.62-x,max(x-1.23,abs(y+0.13-sway)-0.29+0.08*sin(18.0*x)));
+        fin = max(fin,x+0.56*abs(y+0.13-sway)-1.27);
+        float rays = 0.5+0.5*cos(38.0*atan(y+0.13-sway,x-0.56));
+        vec2 tiles = vec2(x*11.0,y*12.0);
+        tiles.x += 0.5*floor(tiles.y);
+        float scales = ink(length(fract(tiles)-0.5)-0.41,0.095);
+        skin = dark+mix(cyan,dye,0.47)*(0.18+0.31*scales+0.17*grain);
+        if (d>0.0) skin = mix(pink,cyan,rays)*(0.18+0.73*rays);
+        d = min(d,fin);
+        float mouth = oval(b,vec2(0.0,-0.39),vec2(0.67,0.34));
+        float teeth = abs(fract(8.0*x)-0.5)*0.39;
+        if (mouth<0.0) {
+            skin = dark*0.23;
+            detail = mix(cyan,amber,0.65+0.35*sin(18.0*x))*smoothstep(-0.012,0.012,mouth+0.159-teeth-0.165*smoothstep(0.44,0.67,x));
+        }
+        detail += mix(pink,amber,grain)*ink(mouth,0.034);
+        float hook = length(p-vec2(0.21,0.59))-0.25;
+        float lure = max(abs(hook)-0.012,0.53-y);
+        float lamp = length(p-vec2(0.46,0.59));
+        d = min(d,min(lure,lamp-0.09));
+        if (lure<0.003 || lamp<0.093) skin=cyan*(0.38+0.62*exp(-13.0*lamp)+bands.x);
+        detail += vec3(0.9,0.99,1.0)*exp(-30.0*lamp);
+    } else if (faceType == 2) {
+        // A luminous festival mask with cheekbones, brows, a nose and lips.
+        float jaw = 0.69-0.19*smoothstep(0.15,0.84,-y);
+        d = min(oval(b,vec2(0.0,0.01),vec2(jaw,0.94)),
+                oval(b,vec2(0.65,-0.055),vec2(0.107,0.208)));
+        eyeCenter = vec2(0.292,0.084);
+        eyeAxes = vec2(0.205,0.123);
+        slope = 0.09;
+        float cheek = exp(-7.0*length(b-vec2(0.46,-0.18)));
+        float filigree = pow(0.5+0.5*cos(34.0*x+5.0*cos(8.0*y)+2.0*sin(6.0*x)),6.0);
+        skin = dark + mix(vec3(0.25,0.12,0.65),pink,cheek)*(0.78-0.62*x)
+             + dye*filigree*smoothstep(0.2,0.65,r)*0.65+cyan*cheek*0.58;
+        float brow = abs(y-0.25-0.075*sin(7.0*x-0.7));
+        detail += amber*ink(brow,0.032)*smoothstep(0.07,0.15,x)*(1.0-smoothstep(0.39,0.56,x));
+        float nose = oval(b,vec2(0.0,-0.238),vec2(0.144,0.077));
+        detail += cyan*0.54*ink(x-0.058+0.14*y,0.044)*smoothstep(-0.27,-0.19,y)*(1.0-smoothstep(0.06,0.25,y));
+        detail += pink*ink(nose,0.024)*(1.0-smoothstep(-0.26,-0.19,y));
+        shade *= smoothstep(-0.008,0.008,oval(b,vec2(0.082,-0.269),vec2(0.036,0.017)));
+        float lips = y+0.494-0.022*pow(x/0.25,2.0);
+        float span = 1.0-smoothstep(0.01,0.26,x);
+        detail += pink*span*ink(lips,0.015+span*(0.11-0.03*cos(41.0*x)));
+        shade *= 1.0-ink(lips,0.021+0.022*bands.x)*span;
+        detail += cyan*ink(x+0.58*abs(y-0.54)-0.12,0.016);
+    } else if (faceType == 3) {
+        // Tapered snake head, overlapping scales and a forked tongue.
+        d = oval(b,vec2(0.0,0.10),vec2(0.49+0.32*smoothstep(-0.45,0.2,y),0.78));
+        eyeCenter = vec2(0.426,0.165);
+        eyeAxes = vec2(0.235,0.17);
+        slope = 0.41;
+        vec2 uv = vec2(9.0*x,10.0*y+1.4*x*x);
+        uv.x += 0.5*floor(uv.y);
+        float tile = length((fract(uv)-0.5)*vec2(1.0,0.78));
+        vec3 jade = mix(vec3(0.06,0.92,0.51),amber,0.5+0.5*cos(10.0*x+6.0*y));
+        skin = dark+jade*(0.14+0.44*ink(tile-0.39,0.095)+0.23*grain);
+        detail += amber*ink(y-0.22-0.46*x,0.026)*(1.0-smoothstep(0.4,0.73,x));
+        shade *= smoothstep(-0.01,0.01,oval(b,vec2(0.145,-0.281),vec2(0.041,0.067)));
+        shade *= 1.0-ink(y+0.515-0.59*x*x,0.028);
+        float fork = abs(p.x-0.038*sin(3.0*t+7.0*y));
+        float tongue = max(max(abs(fork-max(0.0,-y-0.81)*0.48)-0.02,y+0.52),-1.02-y);
+        if (tongue<0.003) { skin=pink; shade=1.0; }
+        d = min(d,tongue);
+    } else if (faceType == 4) {
+        // Long muzzle, curved ridged horns, ears and wind-blown beard.
+        eyeCenter = vec2(0.338,0.062);
+        eyeAxes = vec2(0.191,0.13);
+        float tuft = sin(76.0*x+4.0*sin(7.0*y+3.0*x)+30.0*sway);
+        float beard = oval(vec2(abs(p.x-sway),y),vec2(0.0,-0.69),vec2(0.19,0.274))+0.035*tuft;
+        d = oval(b,vec2(0.0,-0.065),vec2(0.38+0.22*smoothstep(-0.52,0.19,y),0.729));
+        float ear = oval(vec2(x,y+0.42*(x-0.74)),vec2(0.742,0.149),vec2(0.395,0.123));
+        float horn = max(abs(length(b-vec2(0.784,0.385))-0.47)-0.133+0.118*x,0.29-y);
+        float streak = sin(95.0*x+6.0*sin(6.0*y+4.0*x)+2.0*tuft);
+        skin = dark+mix(amber,cyan,0.5+0.5*sin(11.0*x+4.0*y))*(0.53+0.20*streak+0.23*tuft);
+        if (d>0.0 && ear<0.0) skin = mix(pink,amber,exp(19.0*ear));
+        if (d>0.0 && horn<0.003) skin = amber*(0.57+0.33*cos(53.0*atan(y-0.385,x-0.784)));
+        d = min(min(d,beard),min(ear,horn));
+        float muzzle = oval(b,vec2(0.0,-0.52),vec2(0.315,0.209));
+        skin = mix(skin,vec3(0.41,0.19,0.38),1.0-smoothstep(-0.04,0.03,muzzle));
+        shade *= smoothstep(-0.015,0.009,oval(vec2(x,y-0.38*x),vec2(0.13,-0.49),vec2(0.076,0.034)));
+        shade *= 1.0-ink(y+0.59+0.042*sin(14.0*x),0.022)*(1.0-smoothstep(0.17,0.31,x));
+    } else {
+        eyeCenter = vec2(0.42,-0.033);
+        eyeAxes = vec2(0.207,0.177);
+        d = min(oval(b,vec2(0.0,0.31),vec2(0.612,0.669)),length(b-eyeCenter)-0.25);
+        skin = dark+mix(pink,dye,0.49)*(0.5+0.36*grain);
+        // Eight tapering arms, with suckers following their curves.
+        for (int i=0;i<4;++i) {
+            float k=float(i);
+            float u=clamp((-y-0.09)/(0.92-0.123*k),0.0,1.0);
+            float path=0.096+0.135*k+u*(0.075+0.19*k)+0.096*u*sin(7.0*u+k+2.0*t);
+            float tube=length(vec2(x-path,y+0.09+u*(0.92-0.123*k)))-0.138+0.115*u;
+            if (tube<d) {
+                float dotRow=length(vec2(x-path+0.04*(1.0-u),0.099*(fract(9.0*u)-0.5)));
+                skin = mix(pink,cyan,u)*(0.31+0.56*exp(22.0*tube))
+                     + amber*ink(dotRow-0.032*(1.0-u),0.014);
+            }
+            d=min(d,tube);
+        }
+        detail += cyan*ink(r-0.285,0.017)*smoothstep(0.1,0.24,y);
+    }
+    float alpha = 1.0-smoothstep(-px,px,d);
+    if (alpha<=0.0) return vec4(0.0);
+    if (kickWaves>0.0) {
+        skin=kickFur(skin,r+0.018*grain,grain,IMG_NORM_PIXEL(kickState,vec2(0.75,0.5)),
+                     IMG_NORM_PIXEL(kickState,vec2(0.25,0.5)).w);
+    }
+    vec3 rgb=(skin+detail)*shade+mix(cyan,pink,grain)*0.73*exp(-59.0*abs(d+0.012));
+    eyeCenter.x += 0.135*(eyeSeparation-0.494);
+    vec2 e=b-eyeCenter;
+    e.y -= slope*e.x;
+    e /= eyeAxes;
+    float rim=length(e);
+    rgb *= smoothstep(0.99,1.3,rim);
+    rgb += mix(amber,cyan,grain)*0.74*ink(rim-1.095,0.06);
+    if (rim<1.04) {
+        vec4 globe=renderEye(vec2(e.x*side,e.y),side,bands,accent,blink,drop,progress,px/eyeAxes.y);
+        rgb=mix(rgb,globe.rgb*1.42,1.0-smoothstep(0.97,1.04,rim));
+    }
+    return vec4(clamp(rgb,0.0,1.0)*alpha,alpha);
+}
+
+
 void main() {
     vec3 bands = IMG_NORM_PIXEL(envelope, vec2(0.5)).rgb;
     if (PASSINDEX == 0) {
@@ -507,12 +714,19 @@ void main() {
         return;
     }
 
+    if (PASSINDEX == 5) {
+        vec4 detector = IMG_NORM_PIXEL(kickState, vec2(0.25,0.5));
+        vec4 remaining = IMG_NORM_PIXEL(kickState, vec2(0.75,0.5));
+        gl_FragColor = updateKicks(detector, remaining, clamp(TIMEDELTA, 0.001, 0.10));
+        return;
+    }
+
     vec2 canvas = isf_FragNormCoord - 0.5 - 0.5 * vec2(positionX, positionY);
     float aspect = RENDERSIZE.x / max(RENDERSIZE.y, 1.0);
     canvas.x *= aspect;
-    if (catFace) {
+    if (fullFace) {
         float size = 0.44 * eyeScale * min(1.0, aspect / 1.4);
-        gl_FragColor = renderCat(canvas / size, visualState.gba, accent.yz, blinkClosure(blink.y),
+        gl_FragColor = renderFace(canvas / size, visualState.gba, accent.yz, blinkClosure(blink.y),
                                  dropAmount(drop.z), mandalaProgress, 1.0 / (size * RENDERSIZE.y));
         return;
     }
