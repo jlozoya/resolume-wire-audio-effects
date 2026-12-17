@@ -17,33 +17,33 @@
     {"NAME":"audioGain","LABEL":"Sensibilidad","TYPE":"float","DEFAULT":16,"MIN":1,"MAX":64},
     {"NAME":"audioMix","LABEL":"Respuesta al audio","TYPE":"float","DEFAULT":0.85,"MIN":0,"MAX":1},
     {"NAME":"testPulse","LABEL":"Prueba manual","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
-    {"NAME":"pupilSize","LABEL":"Tamaño de pupila","TYPE":"float","DEFAULT":0.48,"MIN":0,"MAX":1},
+    {"NAME":"pupilSize","LABEL":"TamaÃ±o de pupila","TYPE":"float","DEFAULT":0.48,"MIN":0,"MAX":1},
     {"NAME":"gazeX","LABEL":"Mirada horizontal","TYPE":"float","DEFAULT":0,"MIN":-1,"MAX":1},
     {"NAME":"gazeY","LABEL":"Mirada vertical","TYPE":"float","DEFAULT":0,"MIN":-1,"MAX":1},
     {"NAME":"eyeOpening","LABEL":"Apertura","TYPE":"float","DEFAULT":0.95,"MIN":0,"MAX":1},
     {"NAME":"motion","LABEL":"Movimiento","TYPE":"float","DEFAULT":0.45,"MIN":0,"MAX":1},
     {"NAME":"hueBlend","LABEL":"Turquesa a violeta","TYPE":"float","DEFAULT":0.1,"MIN":0,"MAX":1},
     {"NAME":"outputMode","LABEL":"Ojos: par a uno","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
-    {"NAME":"calibration","LABEL":"Guías de alineación","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
+    {"NAME":"calibration","LABEL":"GuÃ­as de alineaciÃ³n","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
     {"NAME":"audioGaze","LABEL":"Mirada reactiva","TYPE":"float","DEFAULT":0.8,"MIN":0,"MAX":1},
     {"NAME":"audioBlink","LABEL":"Parpadeo reactivo","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
     {"NAME":"irisColor","LABEL":"Color del iris","TYPE":"color","DEFAULT":[0.025,0.96,0.73,1]},
-    {"NAME":"autoColor","LABEL":"Color automático RGB","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
+    {"NAME":"autoColor","LABEL":"Color automÃ¡tico RGB","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
     {"NAME":"testBand","LABEL":"Prueba: graves, medios, agudos","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
     {"NAME":"eyeType","LABEL":"Tipo de ojo","TYPE":"long","VALUES":[0,1,2,3,4,5],"LABELS":["Pez","Gato","Humano","Reptil","Cabra","Pulpo"],"DEFAULT":0},
     {"NAME":"audioActions","LABEL":"Acciones musicales","TYPE":"float","DEFAULT":0.8,"MIN":0,"MAX":1},
     {"NAME":"randomLook","LABEL":"Miradas aleatorias","TYPE":"bool","DEFAULT":false},
     {"NAME":"randomInterval","LABEL":"Intervalo de miradas (s)","TYPE":"float","DEFAULT":4,"MIN":2,"MAX":12},
     {"NAME":"dropDilation","LABEL":"Dilatar pupila en el drop","TYPE":"bool","DEFAULT":false},
-    {"NAME":"irisMandala","LABEL":"Mándalas en el iris","TYPE":"bool","DEFAULT":false},
+    {"NAME":"irisMandala","LABEL":"MÃ¡ndalas en el iris","TYPE":"bool","DEFAULT":false},
     {"NAME":"irisIridescent","LABEL":"Colores iridiscentes","TYPE":"bool","DEFAULT":false},
-    {"NAME":"eyeScale","LABEL":"Tamaño de los ojos","TYPE":"float","DEFAULT":1,"MIN":0.25,"MAX":1.65},
-    {"NAME":"positionX","LABEL":"Posición horizontal","TYPE":"float","DEFAULT":0,"MIN":-1,"MAX":1},
-    {"NAME":"positionY","LABEL":"Posición vertical","TYPE":"float","DEFAULT":0,"MIN":-1,"MAX":1},
-    {"NAME":"eyeSeparation","LABEL":"Separación entre centros","TYPE":"float","DEFAULT":0.494,"MIN":0,"MAX":0.90},
+    {"NAME":"eyeScale","LABEL":"TamaÃ±o de los ojos","TYPE":"float","DEFAULT":1,"MIN":0.25,"MAX":1.65},
+    {"NAME":"positionX","LABEL":"PosiciÃ³n horizontal","TYPE":"float","DEFAULT":0,"MIN":-1,"MAX":1},
+    {"NAME":"positionY","LABEL":"PosiciÃ³n vertical","TYPE":"float","DEFAULT":0,"MIN":-1,"MAX":1},
+    {"NAME":"eyeSeparation","LABEL":"SeparaciÃ³n entre centros","TYPE":"float","DEFAULT":0.494,"MIN":0,"MAX":0.90},
     {"NAME":"catFace","LABEL":"Rostro de gato","TYPE":"bool","DEFAULT":false},
     {"NAME":"windStrength","LABEL":"Intensidad del viento","TYPE":"float","DEFAULT":0.65,"MIN":0,"MAX":1},
-    {"NAME":"windDirection","LABEL":"Dirección del viento","TYPE":"float","DEFAULT":1,"MIN":-1,"MAX":1}
+    {"NAME":"windDirection","LABEL":"DirecciÃ³n del viento","TYPE":"float","DEFAULT":1,"MIN":-1,"MAX":1}
   ]
 }*/
 
@@ -360,14 +360,15 @@ vec4 renderEye(vec2 p, float side, vec3 bands, vec2 accent, float blink, float d
 vec4 renderCat(vec2 p, vec3 bands, vec2 accent, float blink, float drop,
                float progress, float px) {
     if (abs(p.x)>1.6 || abs(p.y)>1.4) return vec4(0.0);
-    float t = TIME;
-    float gust = windStrength * (0.55 + 0.24 * sin(2.1*t - 3.0*p.x)
-               + 0.16 * sin(3.7*t + 5.0*p.y) + 0.88 * bands.x);
+    // A common slow phase keeps the large locks and fine tips moving together.
+    float t = TIME * 1.04719755;
+    float gust = windStrength * (0.54 + 0.19 * sin(t - 2.6*p.x)
+               + 0.10 * sin(2.0*t + 4.0*p.y) + 0.62 * bands.x);
     float reach = smoothstep(0.38, 1.04, length(p * vec2(1.0, 1.12)));
-    float wave = sin(9.0*p.x - 4.3*t + 5.0*p.y)
-               + 0.44 * sin(17.0*p.y - 6.1*t + 8.0*p.x);
-    vec2 q = p - reach * gust * vec2(0.125 * windDirection + 0.033 * wave,
-                                     (0.031 + 0.022*bands.y) * wave);
+    float wave = sin(6.0*p.x - 2.0*t + 4.0*p.y)
+               + 0.32 * sin(11.0*p.y - 3.0*t + 6.0*p.x);
+    vec2 q = p - reach * gust * vec2(0.088 * windDirection + 0.024 * wave,
+                                     (0.025 + 0.017*bands.y) * wave);
     vec2 m = vec2(abs(q.x), q.y);
     float side = p.x < 0.0 ? -1.0 : 1.0;
     vec2 polar = (m + vec2(0.0,0.16)) * vec2(1.0,1.23);
@@ -376,7 +377,7 @@ vec4 renderCat(vec2 p, vec3 bands, vec2 accent, float blink, float drop,
     float flank = smoothstep(-0.18,0.18,q.x);
     float curl = sin(10.0*r - 6.0*a + 1.4*flank) + 0.44*sin(19.0*r + 9.0*a);
     float flow = a + 0.062*curl + 0.14*sin(4.0*a + 4.0*r)
-               + 0.027 * reach * gust * sin(12.0*r - 5.0*t + 7.0*a);
+               + 0.016 * reach * gust * sin(12.0*r - 2.0*t + 7.0*a);
     float lock = sin(32.0*flow + 3.0*sin(11.0*flow));
     float strand = sin(95.0*flow + 1.7*lock + 3.0*r);
     float edge = 0.94 - 0.085*sin(a) - 0.15*abs(sin(a))
@@ -452,7 +453,7 @@ vec4 renderCat(vec2 p, vec3 bands, vec2 accent, float blink, float drop,
         float k = float(i);
         float u = (b.x - 0.15 - 0.025*sin(4.0*k))/(0.91+0.13*sin(2.0*k));
         float y = -0.415 - 0.029*k + (0.32-0.118*k)*u - 0.24*u*u
-                + u*u*gust*(0.043*wave+0.075*windDirection*side);
+                + u*u*gust*(0.032*wave+0.054*windDirection*side);
         float line = 1.0-smoothstep(0.0,px*1.6+0.003*(1.0-u),abs(b.y-y));
         line *= smoothstep(0.0,0.16,u)*(1.0-smoothstep(0.74,1.0,u));
         rgb = mix(rgb,vec3(0.81,0.91,1.0),line);
@@ -493,11 +494,16 @@ void main() {
         return;
     }
 
-    float mandalaProgress = IMG_NORM_PIXEL(mandalaState, vec2(0.5)).r;
+    vec4 visualState = IMG_NORM_PIXEL(mandalaState, vec2(0.5));
+    float mandalaProgress = visualState.r;
     if (PASSINDEX == 4) {
         float dt = clamp(TIMEDELTA, 0.001, 0.10);
         float stepSize = irisMandala ? dt / 2.8 : -dt / 0.65;
-        gl_FragColor = vec4(clamp(mandalaProgress + stepSize, 0.0, 1.0), 0.0, 0.0, 1.0);
+        // Use the three spare channels for the face. Keep onset detection upstream.
+        vec3 tau = mix(vec3(0.46, 0.35, 0.24), vec3(0.24, 0.17, 0.11),
+                       step(visualState.gba, bands));
+        vec3 smoothBands = mix(visualState.gba, bands, 1.0 - exp(-dt / tau));
+        gl_FragColor = vec4(clamp(mandalaProgress + stepSize, 0.0, 1.0), smoothBands);
         return;
     }
 
@@ -506,7 +512,7 @@ void main() {
     canvas.x *= aspect;
     if (catFace) {
         float size = 0.44 * eyeScale * min(1.0, aspect / 1.4);
-        gl_FragColor = renderCat(canvas / size, bands, accent.yz, blinkClosure(blink.y),
+        gl_FragColor = renderCat(canvas / size, visualState.gba, accent.yz, blinkClosure(blink.y),
                                  dropAmount(drop.z), mandalaProgress, 1.0 / (size * RENDERSIZE.y));
         return;
     }

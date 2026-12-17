@@ -15,7 +15,7 @@ Activa **catFace** para mostrar la cabeza completa con ojos de gato, orejas, hoc
 
 - **windStrength** regula el viento de 0 a 1. Prueba 0.65 para una brisa continua o 0 para inmovilizar el pelo y los bigotes.
 - **windDirection** inclina los mechones a la izquierda en −1 y a la derecha en 1. En 0 solo ondulan.
-- Los graves intensifican las ráfagas, los medios ondulan el pelo y los agudos iluminan las fibras. Para probar sin música, sube **testPulse**, recorre **testBand** de 0 a 1 y devuelve **testPulse** a 0 al terminar.
+- Los graves intensifican las ráfagas, los medios ondulan el pelo y los agudos iluminan las fibras. El rostro suaviza los cambios de banda con una entrada gradual y una salida más lenta. Los disparos de parpadeo y dilatación conservan su ritmo. Para probar sin música, sube **testPulse**, recorre **testBand** de 0 a 1 y devuelve **testPulse** a 0 al terminar.
 - Los controles de mirada, parpadeo, pupila, color y mándalas siguen actuando sobre los ojos.
 
 ## Tipos de ojo
