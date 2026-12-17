@@ -1,7 +1,7 @@
 /*{
   "ISFVSN": "2",
   "CREDIT": "Fereachlv",
-  "DESCRIPTION": "Ojos bioluminiscentes con mirada, color RGB y parpadeo reactivos.",
+  "DESCRIPTION": "Ojos reactivos y rostro de gato con pelaje al viento.",
   "CATEGORIES": ["Generator"],
   "ALPHA": "premultiplied",
   "PASSES": [
@@ -40,9 +40,14 @@
     {"NAME":"eyeScale","LABEL":"Tamaño de los ojos","TYPE":"float","DEFAULT":1,"MIN":0.25,"MAX":1.65},
     {"NAME":"positionX","LABEL":"Posición horizontal","TYPE":"float","DEFAULT":0,"MIN":-1,"MAX":1},
     {"NAME":"positionY","LABEL":"Posición vertical","TYPE":"float","DEFAULT":0,"MIN":-1,"MAX":1},
-    {"NAME":"eyeSeparation","LABEL":"Separación entre centros","TYPE":"float","DEFAULT":0.494,"MIN":0,"MAX":0.90}
+    {"NAME":"eyeSeparation","LABEL":"Separación entre centros","TYPE":"float","DEFAULT":0.494,"MIN":0,"MAX":0.90},
+    {"NAME":"catFace","LABEL":"Rostro de gato","TYPE":"bool","DEFAULT":false},
+    {"NAME":"windStrength","LABEL":"Intensidad del viento","TYPE":"float","DEFAULT":0.65,"MIN":0,"MAX":1},
+    {"NAME":"windDirection","LABEL":"Dirección del viento","TYPE":"float","DEFAULT":1,"MIN":-1,"MAX":1}
   ]
 }*/
+
+int selectedEye() { return catFace ? 1 : eyeType; }
 
 float energy(float rawLevel) {
     float level = max(rawLevel * audioGain - 0.025, 0.0);
@@ -190,7 +195,7 @@ float mandalaReveal(float radius, float theta, float progress) {
 const float blinkDuration = 0.23;
 
 bool hasEyelids() {
-    return eyeType == 1 || eyeType == 2 || eyeType == 4;
+    return selectedEye() == 1 || selectedEye() == 2 || selectedEye() == 4;
 }
 
 vec3 updateBlink(vec3 previous, float level, float dt) {
@@ -242,33 +247,33 @@ float crosshair(vec2 p, float feather) {
 }
 
 vec2 irisScale() {
-    if (eyeType == 1) return vec2(0.79, 0.84);
-    if (eyeType == 2) return vec2(0.57, 0.72);
-    if (eyeType == 3) return vec2(0.89, 0.92);
-    if (eyeType == 4) return vec2(0.82, 0.78);
-    if (eyeType == 5) return vec2(0.89, 0.80);
+    if (selectedEye() == 1) return vec2(0.79, 0.84);
+    if (selectedEye() == 2) return vec2(0.57, 0.72);
+    if (selectedEye() == 3) return vec2(0.89, 0.92);
+    if (selectedEye() == 4) return vec2(0.82, 0.78);
+    if (selectedEye() == 5) return vec2(0.89, 0.80);
     return vec2(0.79, 0.86);
 }
 
 // Species change the pupil silhouette without shifting the projection guides.
 float pupilDistance(vec2 iris, float bass, float accent, float drop) {
     float dilation = 0.115 * bass + 0.043 * accent + 0.20 * drop;
-    if (eyeType == 1) {
+    if (selectedEye() == 1) {
         float width = mix(0.060, 0.255, pupilSize) + dilation;
         return length(iris / vec2(width, 0.79 + 0.05 * bass));
     }
-    if (eyeType == 2) {
+    if (selectedEye() == 2) {
         return length(iris * vec2(1.0, 1.13)) / (mix(0.16, 0.49, pupilSize) + dilation);
     }
-    if (eyeType == 3) {
+    if (selectedEye() == 3) {
         float width = mix(0.048, 0.19, pupilSize) + dilation;
         return abs(iris.x) / width + pow(abs(iris.y) / 0.80, 1.6);
     }
-    if (eyeType == 4) {
+    if (selectedEye() == 4) {
         vec2 d = abs(iris) / vec2(0.67, mix(0.085, 0.24, pupilSize) + dilation);
         return pow(d.x, 5.0) + pow(d.y, 3.3);
     }
-    if (eyeType == 5) {
+    if (selectedEye() == 5) {
         float x = iris.x / 0.68;
         float wShape = 0.42 * abs(abs(x) - 0.50) - 0.11;
         return length(vec2(x, (iris.y - wShape) / (mix(0.09, 0.23, pupilSize) + dilation)));
@@ -316,7 +321,7 @@ vec4 renderEye(vec2 p, float side, vec3 bands, vec2 accent, float blink, float d
     vec3 bright = mix(tint, vec3(0.67, 0.94, 1.0), 0.25 * treble);
     float hemisphere = sqrt(max(0.0, 1.0 - dot(p, p)));
     vec3 background = vec3(0.003, 0.012, 0.019);
-    if (eyeType == 2) background = mix(background, vec3(0.65, 0.58, 0.51), 1.0 - irisEdge);
+    if (selectedEye() == 2) background = mix(background, vec3(0.65, 0.58, 0.51), 1.0 - irisEdge);
     vec3 rgb = background * (0.2 + hemisphere);
     float reveal = mandalaReveal(r, theta * side, mandalaProgress);
     float fiberVisibility = mix(1.0, 0.34, reveal);
@@ -342,12 +347,118 @@ vec4 renderEye(vec2 p, float side, vec3 bands, vec2 accent, float blink, float d
     float visible = 1.0;
     if (hasEyelids()) {
         float opening = eyeOpening * (1.0 - blink);
-        if (eyeType == 1 || eyeType == 2) opening *= 0.80;
+        if (selectedEye() == 1 || selectedEye() == 2) opening *= 0.80;
         float lid = 1.0 - smoothstep(opening - 2.0 * pixel, opening + pixel,
                                      abs(p.y) + 0.21 * p.x * p.x);
         visible = lid * smoothstep(0.0, 0.09, opening);
     }
     return vec4(clamp(rgb, 0.0, 1.0) * visible * socket, socket);
+}
+
+// Coordinates in half-heights. The roots stay on the skull while the tips
+// trail the travelling gust, with shorter waves riding on the long locks.
+vec4 renderCat(vec2 p, vec3 bands, vec2 accent, float blink, float drop,
+               float progress, float px) {
+    if (abs(p.x)>1.6 || abs(p.y)>1.4) return vec4(0.0);
+    float t = TIME;
+    float gust = windStrength * (0.55 + 0.24 * sin(2.1*t - 3.0*p.x)
+               + 0.16 * sin(3.7*t + 5.0*p.y) + 0.88 * bands.x);
+    float reach = smoothstep(0.38, 1.04, length(p * vec2(1.0, 1.12)));
+    float wave = sin(9.0*p.x - 4.3*t + 5.0*p.y)
+               + 0.44 * sin(17.0*p.y - 6.1*t + 8.0*p.x);
+    vec2 q = p - reach * gust * vec2(0.125 * windDirection + 0.033 * wave,
+                                     (0.031 + 0.022*bands.y) * wave);
+    vec2 m = vec2(abs(q.x), q.y);
+    float side = p.x < 0.0 ? -1.0 : 1.0;
+    vec2 polar = (m + vec2(0.0,0.16)) * vec2(1.0,1.23);
+    float r = length(polar);
+    float a = atan(polar.y, polar.x + 0.0001);
+    float flank = smoothstep(-0.18,0.18,q.x);
+    float curl = sin(10.0*r - 6.0*a + 1.4*flank) + 0.44*sin(19.0*r + 9.0*a);
+    float flow = a + 0.062*curl + 0.14*sin(4.0*a + 4.0*r)
+               + 0.027 * reach * gust * sin(12.0*r - 5.0*t + 7.0*a);
+    float lock = sin(32.0*flow + 3.0*sin(11.0*flow));
+    float strand = sin(95.0*flow + 1.7*lock + 3.0*r);
+    float edge = 0.94 - 0.085*sin(a) - 0.15*abs(sin(a))
+               + 0.066*lock + 0.034*strand + 0.023*sin(191.0*flow);
+    float head = 1.0 - smoothstep(edge-0.018, edge+0.018, r);
+
+    // Curved pinnae with a dark concha and a double luminous rim.
+    float h = (m.y - 0.09) / 0.84;
+    float earX = m.x - 0.49 - 0.28*h;
+    float ear = 0.33*(1.0-h) + 0.045*sin(3.14*h) - abs(earX)
+              + 0.004*sin(83.0*m.y + 7.0*earX);
+    ear = min(ear, h*0.42 + 0.10);
+    float tuft = sin(52.0*earX - 12.0*h + 4.0*sin(4.0*h + earX*8.0));
+    ear += 0.018*tuft*(1.0-h);
+    float pinna = smoothstep(-0.009,0.009,ear);
+    vec3 rose = vec3(1.0,0.055,0.37);
+    vec3 ice = vec3(0.045,0.83,1.0);
+    vec3 gold = vec3(1.0,0.52,0.045);
+    vec3 rim = mix(rose, side > 0.0 ? gold : ice, 0.5+0.5*sin(13.0*h + 12.0*ear));
+    vec3 earRGB = vec3(0.065,0.008,0.115) + rim * (0.94*exp(-37.0*abs(ear-0.035))
+                + 0.35*exp(-49.0*abs(ear-0.087)) + 0.49*pow(0.5+0.5*sin(95.0*earX-32.0*h+3.0*tuft),4.0)*smoothstep(0.03,0.16,ear));
+
+    float hue = 4.2*flow + 5.3*r + 3.4*flank + 0.55*lock + 0.6*bands.y;
+    vec3 dye = 0.5 + 0.5*cos(hue + vec3(0.0,4.19,2.09));
+    dye = mix(dye*dye, ice, 0.42*smoothstep(0.54,0.95,cos(8.0*flow)));
+    float silk = 0.5+0.5*sin(64.0*flow + 1.8*strand + 2.0*r);
+    float shine = pow(silk,7.0) * (0.45 + 0.55*lock);
+    float hairs = 0.5+0.5*cos(224.0*flow+3.0*strand+14.0*r);
+    float tips = smoothstep(0.6,1.0,r);
+    vec3 fur = vec3(0.022,0.009,0.064) + dye * (0.49 + 0.36*lock + 0.24*strand)
+             + mix(dye,vec3(1.0),0.46) * shine * (0.84 + bands.z)
+             + ice * tips * (0.12+0.45*bands.z) * silk;
+    fur *= 0.64+0.36*hairs;
+    fur += (0.12+0.23*bands.z)*pow(hairs,5.0)*mix(dye,vec3(1.0),0.56);
+    float alpha = max(head,pinna);
+    vec3 rgb = mix(earRGB*pinna, fur, head);
+
+    // Chin, paired whisker pads and the bridge of the nose.
+    vec2 b = vec2(abs(p.x),p.y);
+    float pad = length((b-vec2(0.17,-0.45))/vec2(0.242,0.172));
+    float chin = length((b-vec2(0.0,-0.57))/vec2(0.235,0.16));
+    float bridge = smoothstep(0.0,0.10,0.19 - abs(b.x) + 0.08*b.y)
+                 * smoothstep(-0.41,-0.29,b.y) * (1.0-smoothstep(-0.12,0.32,b.y));
+    rgb = mix(rgb, ice*(0.27+0.13*sin(72.0*b.x+2.0*sin(13.0*b.y))+0.09*cos(163.0*b.x+9.0*b.y)),bridge);
+    rgb = mix(rgb,vec3(0.14,0.07,0.24)+0.28*ice*silk,1.0-smoothstep(0.76,1.12,chin));
+    float lip = b.y + 0.535 + 0.064*sin(10.3*b.x);
+    float muzzle = (1.0-smoothstep(0.80,1.23,pad))*smoothstep(-0.022,0.025,lip);
+    vec3 cream = mix(vec3(0.48,0.82,1.0),vec3(1.0,0.74,0.46),smoothstep(-0.2,0.2,p.x));
+    rgb = mix(rgb,cream*(0.86-0.44*pad+0.12*strand+0.14*silk),muzzle);
+    rgb *= 1.0 - 0.91*(1.0-smoothstep(0.006,0.018,abs(lip)))*(1.0-smoothstep(0.22,0.34,b.x));
+    rgb *= 1.0 - 0.9*(1.0-smoothstep(0.002,0.012,b.x))*smoothstep(-0.55,-0.53,b.y)*(1.0-smoothstep(-0.44,-0.4,b.y));
+    float nose = max(b.y+0.328+1.35*b.x*b.x, -b.y-0.484+0.91*b.x);
+    vec3 leather = mix(vec3(0.08,0.008,0.078),rose,smoothstep(-0.48,-0.32,b.y));
+    leather *= 1.0-0.98*exp(-length((b-vec2(0.078,-0.388))*vec2(46.0,80.0)));
+    leather += vec3(0.56,0.38,0.65)*exp(-100.0*abs(b.y+0.347+1.4*b.x*b.x));
+    rgb = mix(rgb,leather,1.0-smoothstep(-0.008,0.006,nose));
+
+    // Keep the sockets locked to the face even during strong gusts.
+    float center = 0.35 + 0.17*(eyeSeparation-0.494);
+    vec2 e = b - vec2(center,-0.055);
+    e.y -= 0.24*e.x;
+    e /= vec2(0.241,0.192);
+    float contour = length(vec2(e.x,e.y+0.16*e.x*e.x)) + 0.23*abs(e.y);
+    rgb *= smoothstep(1.02,1.42,contour);
+    rgb += mix(ice,gold,0.5+0.5*side)*0.68*exp(-44.0*abs(contour-1.12));
+    if (contour < 1.04) {
+        vec4 globe = renderEye(vec2(e.x*side,e.y),side,bands,accent,blink,drop,progress,px/0.192);
+        rgb = mix(rgb,globe.rgb*1.48,1.0-smoothstep(0.96,1.04,contour));
+    }
+    // Long, tapered whiskers bend at the free end only.
+    rgb *= alpha;
+    for (int i=0; i<5; ++i) {
+        float k = float(i);
+        float u = (b.x - 0.15 - 0.025*sin(4.0*k))/(0.91+0.13*sin(2.0*k));
+        float y = -0.415 - 0.029*k + (0.32-0.118*k)*u - 0.24*u*u
+                + u*u*gust*(0.043*wave+0.075*windDirection*side);
+        float line = 1.0-smoothstep(0.0,px*1.6+0.003*(1.0-u),abs(b.y-y));
+        line *= smoothstep(0.0,0.16,u)*(1.0-smoothstep(0.74,1.0,u));
+        rgb = mix(rgb,vec3(0.81,0.91,1.0),line);
+        alpha += (1.0-alpha)*line;
+    }
+    return vec4(clamp(rgb,0.0,1.0),alpha);
 }
 
 void main() {
@@ -393,6 +504,12 @@ void main() {
     vec2 canvas = isf_FragNormCoord - 0.5 - 0.5 * vec2(positionX, positionY);
     float aspect = RENDERSIZE.x / max(RENDERSIZE.y, 1.0);
     canvas.x *= aspect;
+    if (catFace) {
+        float size = 0.44 * eyeScale * min(1.0, aspect / 1.4);
+        gl_FragColor = renderCat(canvas / size, bands, accent.yz, blinkClosure(blink.y),
+                                 dropAmount(drop.z), mandalaProgress, 1.0 / (size * RENDERSIZE.y));
+        return;
+    }
     float single = step(0.5, outputMode);
     float side = canvas.x < 0.0 ? -1.0 : 1.0;
     float pairRadius = min(0.280, 0.208 * aspect);

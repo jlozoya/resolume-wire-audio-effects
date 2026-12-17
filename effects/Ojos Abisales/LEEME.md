@@ -9,6 +9,15 @@ Fuente ISF para ossia score, pensada para proyectar dos ojos sobre un pez de est
 3. Ajusta **audioGain** con una sección fuerte de la mezcla y usa **audioMix** para limitar cuánto afecta la música a los ojos. Deja **testPulse** en **0** para usar sólo el audio.
 4. Pulsa **Play**. El intervalo sigue activo hasta que pulses **Stop** o dispares manualmente su final. En Arena, selecciona **Ojos Abisales** en **Sources > Spout Servers**. Si importaste sólo el shader, crea un dispositivo **Spout Output** en score y asígnalo en **Texture Out**.
 
+## Rostro de gato
+
+Activa **catFace** para mostrar la cabeza completa con ojos de gato, orejas, hocico y bigotes. Al apagarlo se recuperan **eyeType** y **outputMode**. Con el rostro activo, **eyeScale** escala toda la cabeza, **positionX** y **positionY** la desplazan y **eyeSeparation** ajusta los ojos dentro de la cara.
+
+- **windStrength** regula el viento de 0 a 1. Prueba 0.65 para una brisa continua o 0 para inmovilizar el pelo y los bigotes.
+- **windDirection** inclina los mechones a la izquierda en −1 y a la derecha en 1. En 0 solo ondulan.
+- Los graves intensifican las ráfagas, los medios ondulan el pelo y los agudos iluminan las fibras. Para probar sin música, sube **testPulse**, recorre **testBand** de 0 a 1 y devuelve **testPulse** a 0 al terminar.
+- Los controles de mirada, parpadeo, pupila, color y mándalas siguen actuando sobre los ojos.
+
 ## Tipos de ojo
 
 Usa **`eyeType`** para elegir **Pez**, **Gato**, **Humano**, **Reptil**, **Cabra** o **Pulpo**. Cada tipo tiene su propia forma de iris y pupila. Humano añade esclerótica, Cabra usa una pupila horizontal y Pulpo una pupila en W. Las guías de alineación conservan la posición y el tamaño de referencia cuando cambias de tipo.
