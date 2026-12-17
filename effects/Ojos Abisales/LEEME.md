@@ -13,7 +13,7 @@ Fuente ISF para ossia score con seis rostros animados, ojos reactivos y fondo tr
 
 Elige el rostro en **faceType**. Para ver el gato, selecciona **Gato**. Activa **eyesOnly** para proyectar solo los ojos del tipo elegido y usar **outputMode**. Desactívalo para volver al rostro completo. Con el rostro activo, **eyeScale** escala toda la cabeza, **positionX** y **positionY** la desplazan y **eyeSeparation** ajusta los ojos dentro de la cara.
 
-- **ornaments** ajusta la opacidad de los abanicos laterales. En 0 quedan ocultos para proyectar solo la silueta del rostro. En 0.75 acompañan el movimiento del audio. El modo **eyesOnly** siempre los oculta.
+- **ornaments** ajusta la opacidad de los abanicos laterales o del halo y el cuello de Humano. En 0 quedan ocultos para proyectar solo la silueta del rostro. En 0.75 acompañan el movimiento del audio. El modo **eyesOnly** siempre los oculta.
 - **kickWaves** controla la intensidad de las ondas de color del bombo. Empieza en 0.8 y se apaga en 0. Cada ataque de graves lanza una onda desde el centro hacia el borde del rostro en 0.64 segundos. Se pueden superponer hasta cuatro ondas. Otros ataques de subgraves también pueden activarlas. Para probar sin música, pon **testBand** en 0 y alterna **testPulse** entre 0 y 1 al ritmo del bombo. Déjalo en 0 para volver al audio.
 - **windStrength** regula el viento de 0 a 1. Prueba 0.65 para una brisa continua o 0 para inmovilizar el pelo y los bigotes.
 - **windDirection** inclina los mechones a la izquierda en −1 y a la derecha en 1. En 0 solo ondulan.
@@ -28,7 +28,7 @@ El selector **faceType** conserva los seis tipos. La luz se calcula en tiempo re
 |---|---|
 | Pez | Pez abisal con placas branquiales, colmillos y señuelo luminoso. |
 | Gato | Mechones iridiscentes, bigotes al viento y diadema. |
-| Humano | Guardián de armadura oscura, visera iluminada y corona dorada. |
+| Humano | Rostro de ojos luminosos con líneas que recorren los pómulos y la frente. El halo se expande con el bombo y **motion** regula la ondulación incluso sin música. |
 | Reptil | Víbora con escamas en relieve, lengua bífida y crestas. |
 | Cabra | Cuernos estriados, disco solar, barba y pupila horizontal. |
 | Pulpo | Manto bioluminiscente, ocho brazos con ventosas y pupila en W. |
@@ -58,6 +58,10 @@ El selector **faceType** conserva los seis tipos. La luz se calcula en tiempo re
 Con VB-CABLE, asigna **CABLE Input** como salida del navegador o reproductor en **Configuración > Sistema > Sonido > Mezclador de volumen**. En score, abre **Settings > Settings > Audio**, elige **WASAPI (miniaudio)** y selecciona **CABLE Output** en **Capture**. Añade un dispositivo **Audio** en **Device Explorer** y asigna **audio:/in/main** a **spectrum**. Reproduce música y deja **testPulse** en **0**.
 
 Para escuchar al mismo tiempo, abre **Configuración > Sistema > Sonido > Más opciones de configuración de sonido**. En la pestaña **Grabación**, abre **CABLE Output > Propiedades > Escuchar**. Activa **Escuchar este dispositivo** y elige tus **Auriculares** en **Reproducir mediante este dispositivo**. Deja **CABLE Input** como la salida de la aplicación musical.
+
+## Si se congela la imagen en Arena
+
+Comprueba que el contador de score avance, que **Texture Out** tenga asignado **Spout Out:/** y que en Arena esté activo el emisor **Ojos Abisales**. Con **faceType** en **Humano**, **eyesOnly** desactivado y **ornaments** en 0.75 se ve movimiento incluso sin audio. Si Windows indica que score no responde, recupera la sesión antes de ajustar el audio. Cuando score vuelva a reproducir, revisa el clip Spout en el monitor de composición.
 
 ## Alineación sobre el pez
 
