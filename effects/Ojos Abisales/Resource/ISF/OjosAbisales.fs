@@ -42,7 +42,7 @@
     {"NAME":"positionX","LABEL":"Posición horizontal","TYPE":"float","DEFAULT":0,"MIN":-1,"MAX":1},
     {"NAME":"positionY","LABEL":"Posición vertical","TYPE":"float","DEFAULT":0,"MIN":-1,"MAX":1},
     {"NAME":"eyeSeparation","LABEL":"Separación entre centros","TYPE":"float","DEFAULT":0.494,"MIN":0,"MAX":0.90},
-    {"NAME":"fullFace","LABEL":"Rostro completo","TYPE":"bool","DEFAULT":false},
+    {"NAME":"eyesOnly","LABEL":"Solo ojos","TYPE":"bool","DEFAULT":false},
     {"NAME":"windStrength","LABEL":"Intensidad del viento","TYPE":"float","DEFAULT":0.65,"MIN":0,"MAX":1},
     {"NAME":"windDirection","LABEL":"Dirección del viento","TYPE":"float","DEFAULT":1,"MIN":-1,"MAX":1},
     {"NAME":"kickWaves","LABEL":"Ondas de bombo","TYPE":"float","DEFAULT":0.8,"MIN":0,"MAX":1}
@@ -724,7 +724,7 @@ void main() {
     vec2 canvas = isf_FragNormCoord - 0.5 - 0.5 * vec2(positionX, positionY);
     float aspect = RENDERSIZE.x / max(RENDERSIZE.y, 1.0);
     canvas.x *= aspect;
-    if (fullFace) {
+    if (!eyesOnly) {
         float size = 0.44 * eyeScale * min(1.0, aspect / 1.4);
         gl_FragColor = renderFace(canvas / size, visualState.gba, accent.yz, blinkClosure(blink.y),
                                  dropAmount(drop.z), mandalaProgress, 1.0 / (size * RENDERSIZE.y));

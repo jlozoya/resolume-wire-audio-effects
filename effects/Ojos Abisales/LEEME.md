@@ -11,7 +11,7 @@ Fuente ISF para ossia score con seis rostros animados, ojos reactivos y fondo tr
 
 ## Rostros y ondas de color
 
-Elige **faceType** y activa **fullFace** para ver el rostro. Apaga **fullFace** para proyectar solo los ojos del mismo tipo y usar **outputMode**. Con el rostro activo, **eyeScale** escala toda la cabeza, **positionX** y **positionY** la desplazan y **eyeSeparation** ajusta los ojos dentro de la cara.
+Elige el rostro en **faceType**. Para ver el gato, selecciona **Gato**. Activa **eyesOnly** para proyectar solo los ojos del tipo elegido y usar **outputMode**. Desactívalo para volver al rostro completo. Con el rostro activo, **eyeScale** escala toda la cabeza, **positionX** y **positionY** la desplazan y **eyeSeparation** ajusta los ojos dentro de la cara.
 
 - **kickWaves** controla la intensidad de las ondas de color del bombo. Empieza en 0.8 y se apaga en 0. Cada ataque de graves lanza una onda desde el centro hacia el borde del rostro en 0.64 segundos. Se pueden superponer hasta cuatro ondas. Otros ataques de subgraves también pueden activarlas. Para probar sin música, pon **testBand** en 0 y alterna **testPulse** entre 0 y 1 al ritmo del bombo. Déjalo en 0 para volver al audio.
 - **windStrength** regula el viento de 0 a 1. Prueba 0.65 para una brisa continua o 0 para inmovilizar el pelo y los bigotes.
@@ -51,7 +51,7 @@ Para escuchar al mismo tiempo, abre **Configuración > Sistema > Sonido > Más o
 
 ## Alineación sobre el pez
 
-Apaga **fullFace** para ajustar las órbitas de forma independiente del rostro.
+Activa **eyesOnly** para ajustar las órbitas de forma independiente del rostro.
 
 1. Activa **calibration** con un valor de **1**. Verás el contorno y el centro de cada ojo, en turquesa a la izquierda y ámbar a la derecha.
 2. Ajusta **eyeScale** para cambiar el tamaño de las órbitas. Con **positionX** y **positionY** puedes moverlas juntas. **eyeSeparation** controla la distancia entre centros como fracción del ancho de imagen. Ajusta estos controles mirando las guías.
