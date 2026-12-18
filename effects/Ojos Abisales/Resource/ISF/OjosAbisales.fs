@@ -584,55 +584,73 @@ Surface plumage(vec2 b,vec3 bands,float t) {
 }
 
 
-// A relief lit from the crown. Keep the sockets attached to the skull;
-// the coloured filaments travel through its contours independently.
+// Construct the frontal silhouette from a broad forehead, a shallow
+// temporal hollow, cheek arches, two mandibular planes and a level chin.
+float faceOutline(vec2 b) {
+    float x=b.x, y=b.y;
+    float temple=0.686-0.028*fall((y-0.153)/0.144)+0.014*fall((y+0.075)/0.104);
+    float side=x-temple+0.068*sq(max(y-0.3,0.0));
+    float forehead=0.87*x+0.47*y-0.818;
+    float crown=y+0.436*x*x-0.913;
+    float top=-softUnion(-side,-forehead,0.107);
+    top=-softUnion(-top,-crown,0.126);
+    float mandible=0.969*x-0.25*y-0.681;
+    float jaw=0.571*x-0.821*y-0.814;
+    float chin=-y+0.12*x*x-0.876;
+    float bottom=-softUnion(-mandible,-jaw,0.078);
+    bottom=-softUnion(-bottom,-chin,0.052);
+    return -softUnion(-top,-bottom,0.047);
+}
+
+// Orient the facial planes independently of the rays in the background.
 vec4 ascent(vec2 p,vec3 bands,vec2 accent,float blink,float drop,
             float progress,float px,float t) {
     vec2 b=vec2(abs(p.x),p.y);
     float x=b.x, y=b.y;
     float side=p.x<0.0 ? -1.0 : 1.0;
-    vec2 eye=b-vec2(0.292+0.138*(eyeSeparation-0.494),0.129);
+    vec2 eye=b-vec2(0.306+0.138*(eyeSeparation-0.494),0.125);
     float pulse=0.5+0.5*sin(t);
     float phase=t;
     float flow=0.17+0.66*motion+0.14*bands.y;
     float up=phase*2.0;
-    float jaw=smoothstep(0.14,0.84,-y);
-    float width=0.684-0.085*jaw-0.016*fall((y-0.105)/0.11);
-    float head=oval(b,vec2(0.0,0.031),vec2(width,0.981));
-    head=max(head,0.63*sqrt(x*x+0.023)-y-1.024);
-    float cheek=bump(b,0.364,-0.11,0.18,0.165);
-    float eyelid=bump(eye,0.0,0.0,0.145,0.074);
-    float socket=bump(eye,0.0,0.019,0.211,0.109);
-    float brow=eye.y-0.116+1.88*sq(eye.x-0.031);
-    float brows=fall(brow/0.094)*fall(eye.x/0.222);
-    float nose=bump(b,0.0,-0.013,0.095,0.237);
-    float tip=bump(b,0.0,-0.205,0.086,0.082);
-    float wing=bump(b,0.104,-0.235,0.059,0.049);
-    float nostril=bump(b,0.083,-0.257+0.22*(x-0.073),0.038,0.017);
-    float septum=bump(b,0.0,-0.257,0.041,0.049);
-    float baseNose=bump(b,0.0,-0.276,0.119,0.042);
-    float chin=bump(b,0.0,-0.784,0.225,0.117);
-    float mouth=bump(b,0.0,-0.459,0.268,0.176);
-    float corners=bump(b,0.229,-0.501,0.043,0.029);
-    float lip=y+0.499+0.012*fall(x/0.036)-0.012*fall((x-0.117)/0.088);
-    float spread=1.0-smoothstep(0.033,0.251,x);
-    float upper=(0.072+0.022*fall((x-0.07)/0.041))*spread;
-    float lower=0.072*sqrt(spread);
-    float gap=(0.011+0.036*bands.x)*spread;
-    float lips=inside(max(lip-upper,-lip-lower-gap),0.012)*inside(x-0.238,0.014);
-    float crease=trace(lip+0.5*gap,0.014+gap)*inside(x-0.246,0.017);
+    float head=faceOutline(b);
+    float cheek=bump(b,0.398,-0.078+0.32*(x-0.40),0.174,0.146);
+    float cheekHollow=bump(b,0.49,-0.357+0.87*(x-0.442),0.154,0.213);
+    float eyelid=bump(eye,0.0,0.0,0.149,0.069);
+    float socket=bump(eye,0.0,0.024,0.222,0.126);
+    float brow=eye.y-0.13+1.72*sq(eye.x-0.048);
+    float brows=fall(brow/0.098)*fall(eye.x/0.239);
+    float nose=bump(b,0.0,-0.047,0.094,0.256);
+    float tip=bump(b,0.0,-0.203,0.093,0.073);
+    float wing=bump(b,0.102,-0.231,0.061,0.064);
+    float nostril=bump(b,0.087,-0.256+0.038*fall((x-0.112)/0.061),0.047,0.018);
+    float septum=bump(b,0.0,-0.257,0.041,0.051);
+    float baseNose=bump(b,0.0,-0.265,0.146,0.057);
+    float chin=bump(b,0.0,-0.747,0.196,0.106);
+    float mouth=bump(b,0.0,-0.436,0.282,0.166);
+    float corners=bump(b,0.248,-0.49,0.042,0.034);
+    float lip=y+0.489-0.004*fall((x-0.099)/0.095)+0.002*fall(x/0.038);
+    float spread=1.0-smoothstep(0.068,0.268,x);
+    float upper=(0.062+0.020*fall((x-0.060)/0.069))*spread;
+    float lower=0.084*sqrt(spread);
+    float gap=(0.006+0.026*bands.x)*spread;
+    float lips=inside(max(lip-upper,-lip-lower-gap),0.008)*inside(x-0.261,0.012);
+    float crease=trace(lip+0.5*gap,0.013+gap)*inside(x-0.264,0.017);
 
-    // Reconstruct surface normals from the topography before adding colour.
-    float skull=sqrt(max(0.0,1.0-sq(x/width)-sq((y-0.031)/0.981)));
-    float h=0.59*skull + 0.059*cheek + 0.064*brows - 0.124*socket + 0.055*eyelid
-          + 0.144*nose + 0.106*tip + 0.062*wing + 0.024*septum - 0.023*baseNose
-          + 0.044*mouth + 0.09*chin - 0.021*corners;
-    h+=0.018*bump(b,0.035,-0.341,0.024,0.061);
-    h+=spread*(0.048*fall((lip-upper*0.51)/0.044)+0.052*fall((lip+lower*0.53+gap)/0.041));
-    h-=0.011*crease+0.034*bump(b,0.0,-0.605,0.162,0.055);
+    // The temples slope away from the frontal plane. The cheekbones
+    // catch light above the jaw even with the ornaments turned off.
+    float plane=x-0.503+0.081*fall((y-0.17)/0.18)+0.165*smoothstep(0.24,0.87,-y);
+    float h=0.68-0.30*x*x-0.17*sq(y-0.03)-0.78*(plane+sqrt(plane*plane+0.014));
+    h+=0.079*cheek-0.054*cheekHollow+0.056*brows-0.126*socket+0.062*eyelid;
+    h+=0.154*nose+0.125*tip+0.075*wing+0.039*septum-0.029*baseNose;
+    h+=0.062*mouth+0.084*chin-0.026*corners;
+    h+=0.012*bump(b,0.041,-0.343,0.021,0.056);
+    h+=spread*(0.055*fall((lip-upper*0.61)/0.043)+0.065*fall((lip+lower*0.52+gap)/0.045));
+    h-=0.014*crease+0.029*bump(b,0.0,-0.608,0.147,0.06);
+    h-=0.053*fall(head/0.063)*inside(y-0.63,0.127);
     vec2 g=vec2(dFdx(h)*sign(dFdx(p.x)),dFdy(h)*sign(dFdy(p.y)))/px;
     vec3 n=normalize(vec3(-g,1.0));
-    float nl=sat(dot(n,normalize(vec3(0.16*sin(phase),0.92,0.63))));
+    float nl=sat(dot(n,normalize(vec3(-0.14+0.097*sin(phase),0.83,0.91))));
     float fresnel=sq(1.0-n.z);
     float shade=0.25+0.75*nl;
     vec3 indigo=vec3(0.046,0.04,0.21);
@@ -645,17 +663,17 @@ vec4 ascent(vec2 p,vec3 bands,vec2 accent,float blink,float drop,
     float corona=smoothstep(0.23,0.89,y+0.44*x);
     // Field lines bend over brows and cheeks, flow around the lips and
     // straighten as they stream into the column of light above the forehead.
-    float field=x-0.151*h+0.142*cheek-0.094*socket-0.045*brows
-              -0.072*wing-0.034*tip+0.058*mouth-0.026*chin;
-    field+=0.047*sin(10.0*y-2.0*x+0.35*sin(phase))*sin(7.0*x);
+    float field=x-0.151*h+0.096*cheek-0.047*socket-0.045*brows
+              -0.048*wing-0.023*tip+0.036*mouth-0.020*chin;
+    field+=0.031*sin(10.0*y-2.0*x+0.35*sin(phase))*sin(7.0*x);
     field+=0.034*flow*sin(18.0*y+3.0*x-up)*sin(5.0*x+1.0);
     field=mix(field,x+0.046*flow*sin(12.0*y-up)*sin(9.0*x),smoothstep(0.5,1.04,y));
-    field+=0.072*sin(11.0*x+10.0*y+0.5*sin(phase))*bump(b,0.31,-0.292,0.26,0.194);
-    float freq=119.0;
-    float stripes=freq*field+3.0*h-2.0*phase+(0.31+0.74*flow)*sin(16.0*y-up);
-    float eddy=length((b-vec2(0.228,-0.207))*vec2(1.03,1.29));
-    stripes=mix(stripes,119.0*eddy-2.0*phase+4.7,0.65*fall(eddy/0.16));
-    float ridge=0.5+0.5*cos(stripes);
+    field+=0.082*sin(11.0*x+10.0*y+0.5*sin(phase))*bump(b,0.31,-0.292,0.26,0.194);
+    const float freq=143.0;
+    float stripes=freq*field+3.0*h*inside(y-0.63,0.19)-2.0*phase+(0.31+0.74*flow)*sin(16.0*y-up);
+    float eddy=length((b-vec2(0.244,-0.202))*vec2(1.03,1.29));
+    stripes=mix(stripes,119.0*eddy-2.0*phase+4.7,0.70*fall(eddy/0.155));
+    float ridge=0.5+0.5*cos(stripes)*(1.0-smoothstep(1.8,4.2,fwidth(stripes)));
     float track=pow(ridge,2.9);
     float drift=0.5+0.5*cos(9.0*y-2.0*phase+3.0*h+1.54*sin(6.0*x));
     float front=0.5+0.5*sin(5.0*y-up+1.5*cos(6.0*x));
@@ -665,43 +683,59 @@ vec4 ascent(vec2 p,vec3 bands,vec2 accent,float blink,float drop,
     base*=0.78+0.22*drift;
     vec3 thread=mix(coral,sun,warm);
     thread=mix(thread,white,0.41*front+0.36*nl);
-    vec3 rgb=mix(base,thread,0.54*ridge+0.13*track);
+    vec3 rgb=mix(base,thread,0.48*ridge+0.12*track);
     rgb+=vec3(0.23,0.36,0.53)*pow(nl,6.0)*(0.36+0.47*center);
     rgb+=thread*track*(0.09+0.19*drift+0.22*bands.z);
     rgb+=sun*corona*(0.10+0.21*ridge);
     rgb+=white*bump(b,0.0,0.54,0.138,0.3)*(0.12+0.064*pulse);
-    rgb+=blue*(0.54*cheek+0.19*chin)*(1.0-0.54*ridge);
-    rgb+=white*cheek*0.34;
-    rgb*=0.63+0.37*shade;
-    rgb=mix(rgb,indigo+blue*0.27*ridge,sat(0.76*socket+0.82*baseNose+0.76*corners));
+    rgb+=blue*(0.21*cheek+0.11*chin)*(1.0-0.54*ridge);
+    float alabaster=0.31*fall((x-0.255)/0.216)*fall((y+0.134)/0.274)+0.20*chin;
+    rgb+=vec3(0.76,0.84,1.0)*alabaster*(0.89-0.57*ridge);
+    rgb*=1.0-0.37*cheekHollow;
+    rgb+=vec3(0.18,0.26,0.37)*fall((x-0.023)/0.069)*fall((y+0.065)/0.219)*(1.0-0.46*ridge);
+    rgb*=0.55+0.45*shade;
+    rgb=rgb/(1.0+0.27*max(rgb-0.68,vec3(0.0)));
+    rgb=mix(rgb,indigo+blue*0.27*ridge,sat(0.64*socket+0.77*baseNose+0.76*corners));
     rgb=mix(rgb,vec3(0.055,0.033,0.097),smoothstep(0.06,0.74,nostril));
-    vec3 lipTint=mix(indigo,vec3(0.49,0.22,0.43),shade)+vec3(0.23,0.37,0.50)*track;
-    lipTint+=vec3(0.57,0.69,0.78)*fall((lip+0.031+gap)/0.023)*spread;
+    vec3 lipTint=mix(indigo,vec3(0.49,0.22,0.43),shade)+vec3(0.10,0.14,0.26)*track;
+    lipTint+=vec3(0.41,0.53,0.61)*fall((lip+0.032+gap)/0.024)*spread*(0.82+0.18*ridge);
     rgb=mix(rgb,lipTint,lips);
     rgb=mix(rgb,vec3(0.042,0.011,0.078),max(crease,0.71*corners));
-    rgb+=sun*(0.71*trace(head+0.008,0.011)+0.37*fresnel);
-    rgb+=white*0.42*trace(head+0.014,0.009);
+    rgb+=sun*(0.41*trace(head+0.008,0.012)+0.29*fresnel);
+    rgb+=white*0.14*trace(head+0.014,0.009);
     // Ears and raised helix.
-    vec2 earUV=tilt(b-vec2(0.687,-0.099),-0.162);
-    float ear=oval(earUV,vec2(0.0),vec2(0.124,0.234));
+    vec2 earUV=tilt(b-vec2(0.692,-0.105),-0.162);
+    float ear=oval(earUV,vec2(0.0),vec2(0.121,0.230));
     float cartilage=oval(earUV,vec2(-0.017,-0.009),vec2(0.085,0.154));
     vec3 ears=mix(indigo,coral,0.69*fall((ear+0.03)/0.048));
     ears+=sun*(0.98*trace(ear+0.012,0.014)+0.65*trace(cartilage,0.022));
     ears+=blue*0.6*fall((cartilage+0.027)/0.026);
     ears+=white*0.58*bump(earUV,0.014,-0.152,0.032,0.028);
     rgb=mix(ears,rgb,inside(head,0.012));
-    float alpha=inside(min(head,ear),px);
+    float crownBlend=min(1.0,1.34*ornaments)*smoothstep(0.50,0.83,y)*fall(x/0.51);
+    float alpha=inside(min(head,ear),px+0.21*crownBlend);
+    // Preserve a clean matte with the halo dialled down.
+    alpha*=1.0-crownBlend*smoothstep(0.58,0.92,y);
+    rgb=mix(rgb,mix(coral,sun,0.77)+vec3(0.12,0.36,0.21)*ridge,
+            crownBlend*smoothstep(0.57,0.83,y));
     if (kickWaves>0.0) {
         vec3 wave=kickFur(rgb,length(b)-0.2*h,ridge,IMG_NORM_PIXEL(kickState,vec2(0.75,0.5)),
                            IMG_NORM_PIXEL(kickState,vec2(0.25,0.5)).w);
         rgb=mix(rgb,wave,0.45+0.39*track);
     }
-    rgb=setEye(rgb,eye,vec2(0.171,0.141),side,0.052,0.486,bands,accent,blink,drop,progress,px);
+    // The orbit has a dark sweep at the outer canthus and a reflected
+    // lower rim. Both curves follow the projected eye spacing.
+    float wingLine=eye.y-0.092+2.41*sq(eye.x-0.024);
+    float liner=band(eye.x,-0.165,0.267,0.046);
+    rgb=mix(rgb,indigo*0.45,0.68*fall(wingLine/0.024)*liner*(0.36+0.64*eyeOpening*(1.0-blink)));
+    rgb+=vec3(0.26,0.27,0.39)*trace(eye.y+0.068-0.71*eye.x*eye.x,0.013)*fall(eye.x/0.136);
+    vec2 gazePlane=vec2(eye.x,eye.y+0.028*sq(eye.x/0.166)-0.015);
+    rgb=setEye(rgb,gazePlane,vec2(0.164,0.145),side,-0.006,0.437,bands,accent,blink,drop,progress,px);
     // Neck and shoulders below the chin. The outer ribs blend into
     // the same travelling waves as the temples and the coronal stream.
     float radius=length(b*vec2(0.79,1.0));
     float a=atan(x+0.0001,y+0.003);
-    float neckWidth=0.477+0.078*sq(y+0.77)+0.16*exp(5.7*(-y-1.22));
+    float neckWidth=0.516+0.078*sq(y+0.77)+0.16*exp(5.7*(-y-1.22));
     float neck=x-neckWidth;
     float collar=smoothstep(0.48,0.89,-y)*inside(neck,0.022);
     float tendon=x-0.12*sq(y+0.61)-0.072*sin(5.0*y+phase);
@@ -726,10 +760,13 @@ vec4 ascent(vec2 p,vec3 bands,vec2 accent,float blink,float drop,
     vec3 halo=aura*(0.24+0.78*blade+0.36*ribbon)+0.12*pearl*pow(blade,4.0)*fringe;
     halo+=coral*0.61*exp(-3.0*abs(head));
     float column=fall(x/(0.162+0.46*sq(y-0.88)))*smoothstep(0.57,1.21,y);
-    float sparks=0.5+0.5*cos(122.0*field-2.0*phase+3.4*sin(12.0*y-up));
+    float sparks=ridge;
     halo=mix(halo,sun*(0.76+0.65*sparks)+white*0.38*fringe,column);
     halo+=sun*column*(0.51+0.45*bands.x);
-    float auraAlpha=ornaments*max(haze,column*inside(y-1.49,0.14));
+    // Continue the forehead filaments through the top of the silhouette.
+    float plume=fall(x/(0.30+0.174*sin(2.3*y+0.41*sin(phase))))*smoothstep(0.46,0.86,y);
+    halo=mix(halo,mix(vec3(1.0,0.21,0.018),vec3(1.0,0.90,0.38),sparks)+sun*0.22,plume);
+    float auraAlpha=sat(ornaments*(1.0+0.71*plume))*max(haze,column*inside(y-1.49,0.14));
     float trim=inside(radius-1.74,0.16);
     float lowerFade=smoothstep(-1.61,-1.42,y);
     collar*=lowerFade*trim*min(1.0,ornaments*1.5);
