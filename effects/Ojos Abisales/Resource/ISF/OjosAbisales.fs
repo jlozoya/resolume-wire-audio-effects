@@ -1,7 +1,7 @@
 /*{
   "ISFVSN": "2",
   "CREDIT": "Fereachlv",
-  "DESCRIPTION": "Seis rostros reactivos con ondas de color al ritmo del bombo.",
+  "DESCRIPTION": "Seis rostros con mandalas y escamas iridiscentes al ritmo del bombo.",
   "CATEGORIES": ["Generator"],
   "ALPHA": "premultiplied",
   "PASSES": [
@@ -46,7 +46,8 @@
     {"NAME":"windStrength","LABEL":"Intensidad del viento","TYPE":"float","DEFAULT":0.65,"MIN":0,"MAX":1},
     {"NAME":"windDirection","LABEL":"Dirección del viento","TYPE":"float","DEFAULT":1,"MIN":-1,"MAX":1},
     {"NAME":"kickWaves","LABEL":"Ondas de bombo","TYPE":"float","DEFAULT":0.8,"MIN":0,"MAX":1},
-    {"NAME":"ornaments","LABEL":"Abanicos laterales","TYPE":"float","DEFAULT":0.75,"MIN":0,"MAX":1}
+    {"NAME":"ornaments","LABEL":"Abanicos laterales","TYPE":"float","DEFAULT":0.75,"MIN":0,"MAX":1},
+    {"NAME":"waveStyle","LABEL":"Diseño de la onda","TYPE":"long","VALUES":[0,1,2],"LABELS":["Fusión","Mandala","Escamas"],"DEFAULT":0}
   ]
 }*/
 
@@ -397,24 +398,6 @@ vec4 updateKicks(vec4 detector, vec4 remaining, float dt) {
     return hit ? vec4(waveLife, tails.xyz) : tails;
 }
 
-vec3 kickFur(vec3 fur, float radius, float grain, vec4 tails, float beat) {
-    for (int i = 0; i < 4; ++i) {
-        if (tails[i] <= 0.0) break;
-        float age = 1.0 - tails[i] / waveLife;
-        float d = radius - 1.31 * age;
-        float fade = smoothstep(0.0, 0.12, age) * (1.0 - smoothstep(0.80, 1.0, age));
-        float halo = exp(-46.0 * d*d);
-        float crest = exp(-230.0 * d*d);
-        float phase = (beat - float(i)) * 2.0943951 + 5.5*age + 8.0*d;
-        vec3 pigment = 0.5 + 0.5*cos(phase + vec3(0.0,4.19,2.09));
-        vec3 light = pigment*pigment * (0.68 + 0.73*grain)
-                   + vec3(0.37,0.42,0.49) * crest * grain;
-        fur = mix(fur, light, kickWaves * fade * (0.54*halo + 0.46*crest));
-    }
-    return fur;
-}
-
-
 // Front relief in half-heights. Each surface carries signed coverage,
 // depth, reflectance and emissive inlays, independently of the projection.
 const vec3 brass = vec3(0.94,0.55,0.20);
@@ -456,6 +439,107 @@ float softUnion(float a,float b,float k) {
 }
 float ticks(float a,float count) { return abs(fract(a*count/6.2831853+0.5)-0.5); }
 vec2 tilt(vec2 v,float a) { return mat2(cos(a),-sin(a),sin(a),cos(a))*v; }
+
+// Fold a ring into lancet petals. The distance is corrected for the
+// slope of each side to keep the illuminated outline even at the tips.
+vec4 lotus(float sector,float r,float front,float span,float width,
+           float px,vec3 body,vec3 edge,float sparkle) {
+    float u=1.0+(r-front)/span;
+    float x=abs(fract(sector+0.5)-0.5)*2.0*width;
+    float bow=4.0*u*(1.0-u);
+    float slope=4.0*width*(1.0-2.0*u)/span;
+    float normalX=inversesqrt(1.0+sq(slope));
+    float d=(x-width*bow)*normalX;
+    // Widen only the moving side of the line, proportional to the
+    // distance it travels per frame. Keep the radial veins sharp.
+    float travel=0.27*min(max(TIMEDELTA,0.0),0.033)*1.47/waveLife;
+    float filterPx=length(vec2(px,travel*abs(slope)*normalX));
+    float mask=inside(d-0.011,1.5*filterPx)*band(u,-0.025,1.025,0.065);
+    float arch=fall(d/0.022);
+    float rim=trace(d,0.007+filterPx)*sqrt((0.007+px)/(0.007+filterPx));
+    float vein=trace(x,0.006+px)*band(u,0.14,0.62,0.1);
+    float inset=trace(d+0.023,0.004+filterPx);
+    float gem=abs(u-0.66)*span*0.45+x;
+    float star=fall(gem/(0.016+px));
+    vec3 col=body*(0.09+0.68*sat(u)+0.40*vein)+edge*(0.35*arch+0.56*inset);
+    col+=mix(edge,pearl,0.32)*1.10*rim+(pearl+edge)*(0.91+sparkle)*star;
+    return vec4(col*mask,mask);
+}
+
+// Stagger two rows of overlapping arcs. Each scale stays attached to
+// the surface as the light travels across its lip, recess and pearl.
+vec3 nacre(float sector,float r,float px,vec3 body,vec3 edge,float sparkle) {
+    const float pitch=0.081;
+    vec2 cells=abs(fract(sector+vec2(0.5,0.0))-0.5)*2.0;
+    vec2 tips=1.31*sqrt(1.0-0.97*cells*cells)+vec2(0.0,1.0);
+    vec2 depth=2.0*fract((tips-r/pitch)*0.5)*pitch;
+    float d=min(depth.x,depth.y);
+    float x=mix(cells.x,cells.y,smoothstep(-px,px,depth.x-depth.y));
+    float banding=0.5+0.5*cos(83.0*d+1.7*x);
+    float shine=0.5+0.5*cos(17.0*r-0.7+1.7*x);
+    float glint=fall((d-0.011)/(0.005+px));
+    float flute=trace(d-0.036,0.006+px);
+    float pearlDot=fall(x/0.17)*fall((d-0.064)/0.011);
+    vec3 metalHue=mix(body,edge,0.50*sq(x)+0.33*shine);
+    vec3 col=metalHue*(0.17+0.76*banding)+edge*(0.58*flute+0.28*fall(d/0.027));
+    col+=mix(edge,pearl,0.49)*(1.13*glint+(0.9+sparkle)*pearlDot);
+    float seam=min(d,2.0*pitch-max(depth.x,depth.y));
+    return col*smoothstep(0.0,0.003+px,seam);
+}
+
+// The newest wave is on top. Reconstruct its palette and symmetry from
+// the beat number so the previous blooms never jump when a kick arrives.
+vec4 kickPattern(vec2 uv,float r,vec3 bands,float px) {
+    if (kickWaves<=0.0) return vec4(0.0);
+    vec4 tails=IMG_NORM_PIXEL(kickState,vec2(0.75,0.5));
+    if (tails.x<=0.0) return vec4(0.0);
+    float beat=IMG_NORM_PIXEL(kickState,vec2(0.25,0.5)).w;
+    float angle=atan(abs(uv.x)+0.00001,uv.y)/6.2831853;
+    vec4 bloom=vec4(0.0);
+    for (int i=0; i<4; ++i) {
+        if (tails[i]<=0.0) break;
+        float age=1.0-tails[i]/waveLife;
+        float id=mod(beat-float(i),6.0);
+        float front=0.055+1.54*age-0.066*age*age;
+        float behind=front-r;
+        if (behind < -0.11 || behind > 0.79) continue;
+        float fade=smoothstep(0.0,0.16,age)*inside(age-0.865,0.135);
+        float count=12.0+4.0*mod(id,3.0);
+        float sector=angle*count+0.5*mod(id,2.0);
+        float facet=cos(18.849556*angle+0.7*id);
+        float phase=2.0943951*id+1.35*age+5.3*behind+0.88*facet;
+        vec3 hueOffset=vec3(0.0,4.18879,2.094395);
+        vec3 body=0.53+0.51*cos(phase+hueOffset);
+        body*=body;
+        vec3 edge=0.55+0.48*cos(phase+hueOffset+2.33);
+        float trail=inside(behind-0.45,0.26);
+        float scaleMask=smoothstep(0.10,0.27,r)*smoothstep(-0.039,0.066,behind);
+        float glow=fall(behind/0.099);
+        vec3 col=body*0.46+edge*glow;
+        if (waveStyle!=1) {
+            vec3 plates=nacre(24.0*angle,r-0.065*age,px,body,edge,bands.z);
+            col=mix(col,plates,scaleMask);
+        }
+        float opacity=trail*smoothstep(-0.076,0.086,behind);
+        if (waveStyle!=2) {
+            float span=waveStyle==0?0.081+0.19*min(front,0.95):0.085+0.34*min(front,0.93);
+            float width=(3.141593/count)*(front-0.48*span)*(0.92+0.20*bands.y);
+            vec4 outer=lotus(sector+0.5,r,front-0.22*span,span,width,px,edge,body,bands.z);
+            vec4 inner=lotus(sector,r,front,span,width,px,body,edge,bands.z);
+            vec4 petals=inner+outer*(1.0-inner.a);
+            if (waveStyle==0) petals*=inside(behind-0.93*span,0.084);
+            col=col*(1.0-petals.a)+petals.rgb;
+            opacity=max(petals.a,opacity*(waveStyle==1?0.38:1.0));
+        }
+        float a=fade*opacity;
+        bloom+=vec4(col,1.0)*a*(1.0-bloom.a);
+    }
+    return bloom*kickWaves;
+}
+
+vec3 glaze(vec3 base,vec4 bloom,float grain) {
+    return base*(1.0-0.92*bloom.a)+bloom.rgb*(0.93+0.49*grain);
+}
 
 // Bevel a joint and place a narrow metallic or luminous thread inside it.
 void seam(inout Surface s,float d,float w,vec3 trim,float strength) {
@@ -718,11 +802,9 @@ vec4 ascent(vec2 p,vec3 bands,vec2 accent,float blink,float drop,
     alpha*=1.0-crownBlend*smoothstep(0.58,0.92,y);
     rgb=mix(rgb,mix(coral,sun,0.77)+vec3(0.12,0.36,0.21)*ridge,
             crownBlend*smoothstep(0.57,0.83,y));
-    if (kickWaves>0.0) {
-        vec3 wave=kickFur(rgb,length(b)-0.2*h,ridge,IMG_NORM_PIXEL(kickState,vec2(0.75,0.5)),
-                           IMG_NORM_PIXEL(kickState,vec2(0.25,0.5)).w);
-        rgb=mix(rgb,wave,0.45+0.39*track);
-    }
+    vec4 bloom=kickPattern(b,length(b)-0.063*sat(h),bands,px);
+    float mask=1.0-0.74*sat(lips+nostril+crease);
+    rgb=glaze(rgb,bloom*mask,0.25+0.65*ridge);
     // The orbit has a dark sweep at the outer canthus and a reflected
     // lower rim. Both curves follow the projected eye spacing.
     float wingLine=eye.y-0.092+2.41*sq(eye.x-0.024);
@@ -770,6 +852,8 @@ vec4 ascent(vec2 p,vec3 bands,vec2 accent,float blink,float drop,
     float trim=inside(radius-1.74,0.16);
     float lowerFade=smoothstep(-1.61,-1.42,y);
     collar*=lowerFade*trim*min(1.0,ornaments*1.5);
+    halo=glaze(halo,bloom*0.74,blade);
+    neckRGB=glaze(neckRGB,bloom*0.72,cord);
     vec3 back=neckRGB*collar+halo*auraAlpha*(1.0-collar);
     float coverage=collar+auraAlpha*(1.0-collar);
     return vec4(clamp(rgb,0.0,1.0)*alpha+min(back,vec3(coverage))*(1.0-alpha),alpha+coverage*(1.0-alpha));
@@ -1027,7 +1111,7 @@ Surface nautilus(vec2 b,vec2 eye,vec3 bands,float t) {
 // Coordinates in half-heights. The roots stay on the skull while the tips
 // trail the travelling gust, with shorter waves riding on the long locks.
 vec4 renderCat(vec2 p, vec3 bands, vec2 accent, float blink, float drop,
-               float progress, float px) {
+               float progress, float px, out vec4 bloom) {
 
     // A common slow phase keeps the large locks and fine tips moving together.
     float t = TIME * 1.04719755;
@@ -1093,11 +1177,10 @@ vec4 renderCat(vec2 p, vec3 bands, vec2 accent, float blink, float drop,
     fur += mix(brass,ice,tuftLight)*0.52*trace(r-edge+0.023,0.016);
     fur += 0.16*ice*pow(tuftLight,4.0)*trace(orbit-0.33,0.114);
     earRGB += brass*0.77*trace(ear-0.014,0.013)+0.21*rose*trace(ear-0.066,0.019);
-    if (kickWaves > 0.0 && head > 0.0) {
-        vec4 tails = IMG_NORM_PIXEL(kickState, vec2(0.75,0.5));
-        float beat = IMG_NORM_PIXEL(kickState, vec2(0.25,0.5)).w;
-        float distanceFromCenter = r + 0.022*curl + 0.009*lock;
-        fur = kickFur(fur, distanceFromCenter, 0.43*silk + 0.33*hairs + 0.24*shine, tails, beat);
+    bloom=kickPattern(polar,r+0.009*curl+0.004*lock,bands,px);
+    if (max(head,pinna)>0.0) {
+        fur=glaze(fur,bloom,0.43*silk+0.33*hairs+0.24*shine);
+        earRGB=glaze(earRGB,bloom*0.72,0.5+0.5*tuft);
     }
     // A filigree crest with a sapphire centre, framed by the brow.
     vec2 forehead=vec2(m.x,m.y-0.267);
@@ -1178,8 +1261,9 @@ vec4 renderFace(vec2 p,vec3 bands,vec2 accent,float blink,float drop,
     Surface fan=plumage(b,bands,t);
     vec3 fr=illuminate(fan,p,bands,px);
     vec4 face;
+    vec4 bloom=vec4(0.0);
     if (faceType==1) {
-        face=renderCat(p,bands,accent,blink,drop,progress,px);
+        face=renderCat(p,bands,accent,blink,drop,progress,px,bloom);
     } else {
         Surface surface;
         if (faceType==0) surface=abyss(p,b,local,bands,t);
@@ -1188,16 +1272,15 @@ vec4 renderFace(vec2 p,vec3 bands,vec2 accent,float blink,float drop,
         else surface=nautilus(b,local,bands,t);
         vec3 rgb=illuminate(surface,p,bands,px);
         float alpha=inside(surface.dist,px);
-        if (kickWaves>0.0 && alpha>0.0) {
+        if (alpha>0.0 || (ornaments>0.0 && fan.dist<1.32*px)) {
             float detail=0.42+0.48*sat(dot(surface.glow,vec3(0.54)))+0.10*sin(35.0*surface.z);
-            vec3 pulse=kickFur(rgb,length(b)-0.062*surface.z,detail,
-                               IMG_NORM_PIXEL(kickState,vec2(0.75,0.5)),
-                               IMG_NORM_PIXEL(kickState,vec2(0.25,0.5)).w);
-            rgb=mix(rgb,pulse,smoothstep(0.04,0.28,length(rgb)));
+            bloom=kickPattern(b,length(b)-0.062*surface.z*alpha,bands,px);
+            rgb=glaze(rgb,bloom*smoothstep(0.04,0.28,length(rgb)),detail);
         }
         rgb=setEye(rgb,local,axes,side,slope,openness,bands,accent,blink,drop,progress,px);
         face=vec4(clamp(rgb,0.0,1.0)*alpha,alpha);
     }
+    fr=glaze(fr,bloom*0.72,0.6);
     float spacing = faceType==1 ? 0.78 : 0.62;
     float fade = smoothstep(spacing,spacing+0.49,b.x);
     float fa = inside(fan.dist,1.32*px)*ornaments*(1.0-face.a)*(0.16+0.84*fade);
