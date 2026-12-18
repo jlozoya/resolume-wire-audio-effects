@@ -379,6 +379,14 @@ vec4 renderEye(vec2 p, float side, vec3 bands, vec2 accent, float blink, float d
 
 // Two texels store the onset detector and four independent wave lifetimes.
 const float waveLife = 0.64;
+const float afterglow = 0.26; // let the outer vanes fade after the ring has left
+float waveFront(float age) { return 0.055+1.54*age-0.066*age*age; }
+float wavePhase(float id,float angle,float age,float behind) {
+    return 2.0943951*id+1.35*age+5.3*behind+0.88*cos(18.849556*angle+0.7*id);
+}
+float petalSpan(float front) {
+    return waveStyle==0?0.081+0.19*min(front,0.95):0.085+0.34*min(front,0.93);
+}
 vec4 updateKicks(vec4 detector, vec4 remaining, float dt) {
     vec2 bins = IMG_SIZE(spectrum);
     float low = 0.0;
@@ -395,7 +403,7 @@ vec4 updateKicks(vec4 detector, vec4 remaining, float dt) {
                     mod(detector.w + (hit ? 1.0 : 0.0), 6.0));
     }
     vec4 tails = max(vec4(0.0), remaining - dt);
-    return hit ? vec4(waveLife, tails.xyz) : tails;
+    return hit ? vec4(waveLife+afterglow, tails.xyz) : tails;
 }
 
 // Front relief in half-heights. Each surface carries signed coverage,
@@ -491,7 +499,7 @@ vec3 nacre(float sector,float r,float px,vec3 body,vec3 edge,float sparkle) {
 // the beat number so the previous blooms never jump when a kick arrives.
 vec4 kickPattern(vec2 uv,float r,vec3 bands,float px) {
     if (kickWaves<=0.0) return vec4(0.0);
-    vec4 tails=IMG_NORM_PIXEL(kickState,vec2(0.75,0.5));
+    vec4 tails=IMG_NORM_PIXEL(kickState,vec2(0.75,0.5))-afterglow;
     if (tails.x<=0.0) return vec4(0.0);
     float beat=IMG_NORM_PIXEL(kickState,vec2(0.25,0.5)).w;
     float angle=atan(abs(uv.x)+0.00001,uv.y)/6.2831853;
@@ -500,14 +508,13 @@ vec4 kickPattern(vec2 uv,float r,vec3 bands,float px) {
         if (tails[i]<=0.0) break;
         float age=1.0-tails[i]/waveLife;
         float id=mod(beat-float(i),6.0);
-        float front=0.055+1.54*age-0.066*age*age;
+        float front=waveFront(age);
         float behind=front-r;
         if (behind < -0.11 || behind > 0.79) continue;
         float fade=smoothstep(0.0,0.16,age)*inside(age-0.865,0.135);
         float count=12.0+4.0*mod(id,3.0);
         float sector=angle*count+0.5*mod(id,2.0);
-        float facet=cos(18.849556*angle+0.7*id);
-        float phase=2.0943951*id+1.35*age+5.3*behind+0.88*facet;
+        float phase=wavePhase(id,angle,age,behind);
         vec3 hueOffset=vec3(0.0,4.18879,2.094395);
         vec3 body=0.53+0.51*cos(phase+hueOffset);
         body*=body;
@@ -522,7 +529,7 @@ vec4 kickPattern(vec2 uv,float r,vec3 bands,float px) {
         }
         float opacity=trail*smoothstep(-0.076,0.086,behind);
         if (waveStyle!=2) {
-            float span=waveStyle==0?0.081+0.19*min(front,0.95):0.085+0.34*min(front,0.93);
+            float span=petalSpan(front);
             float width=(3.141593/count)*(front-0.48*span)*(0.92+0.20*bands.y);
             vec4 outer=lotus(sector+0.5,r,front-0.22*span,span,width,px,edge,body,bands.z);
             vec4 inner=lotus(sector,r,front,span,width,px,body,edge,bands.z);
@@ -605,40 +612,87 @@ vec3 setEye(vec3 rgb,vec2 local,vec2 axes,float side,float slope,float openness,
     return rgb;
 }
 
+// Sample each vane at its attachment to the face. A single colour travels
+// down the shaft, leaving the vane's own barbs and outline visible.
+vec3 featherPulse(float direction,float along,float layer) {
+    vec4 tails=IMG_NORM_PIXEL(kickState,vec2(0.75,0.5));
+    if (tails.x<=0.0) return vec3(0);
+    float beat=IMG_NORM_PIXEL(kickState,vec2(0.25,0.5)).w;
+    vec2 axis=vec2(cos(direction),sin(direction));
+    // Evaluate the front at the temple, in the same space as each face.
+    vec2 root=vec2(0.46,0.025)+0.42*axis;
+    if (faceType==1) root=(root+vec2(0.0,0.16))*vec2(1.0,1.23);
+    float angle=atan(root.x,root.y)/6.2831853;
+    float y=normalize(root).y;
+    float radius=1.014-0.11*y;
+    if (faceType==1) radius=0.94-0.085*y-0.15*abs(y);
+    if (faceType==3) radius=0.79+0.21*sin(4.3*root.y);
+    if (faceType==4) radius=0.61+0.09*abs(y);
+    if (faceType==5) radius=0.74+0.04*y;
+    // Travelling delay in radial units, first along a vane, then to the
+    // next row. The impact colour is shared by the whole vane.
+    float delay=0.138*layer+0.084*smoothstep(0.46,1.0,along);
+    vec3 light=vec3(0.0);
+    for (int i=0; i<4; ++i) {
+        if (tails[i]<=0.0) break;
+        float age=1.0-(tails[i]-afterglow)/waveLife;
+        float front=waveFront(age);
+        // In fusion the first scales follow the leading petals.
+        float offset=waveStyle==0?0.65*petalSpan(front):0.0;
+        float dt=front-radius-offset-delay;
+        if (dt<=0.0) continue;
+        float phase=wavePhase(mod(beat-float(i),6.0),angle,age,offset)+0.84*layer;
+        vec3 tint=0.52+0.48*cos(phase+vec3(0.0,4.18879,2.094395));
+        float pulse=smoothstep(0.0,0.106,dt)*inside(dt-0.282,0.184);
+        light+=pulse*(tint*tint+0.084)*smoothstep(0.0,0.086,tails[i]);
+    }
+    return light*kickWaves;
+}
+
 // Layered, articulated vanes grow from pivots near the temples. The audio
 // fans them open at the outer edge without moving the mask or its eyes.
-Surface plumage(vec2 b,vec3 bands,float t) {
+Surface plumage(vec2 b,vec3 bands,float t,float layer,float px) {
     float species = float(faceType);
     vec2 pivot=vec2(0.46,0.025);
+    // Compress the taller rows vertically to fit the projection.
     vec2 v=b-pivot;
+    v.y*=1.0+0.14*layer;
     float r=length(v);
     float a=atan(v.y,v.x+0.00001);
     float spread = 0.024*sin(t+species)+0.047*bands.y;
     float turn = 0.23+0.18*sin(species*1.9);
+    if (faceType==0) turn=-0.12;
+    if (faceType==3) turn=-0.26;
+    if (faceType==4) turn=-0.23;
+    if (faceType==5) turn=0.53;
     float twist = turn*r + 0.085*sin(4.8*r+t)*windStrength;
-    float n = faceType==2 ? 9.0 : (faceType==4 ? 5.0 : 7.0);
+    float n = faceType==4 ? 5.0 : 7.0;
     if (faceType==0) n=11.0;
     if (faceType==5) n=9.0;
     float span = 1.47+spread;
     float stepAngle = 2.0*span/n;
-    if (faceType==0) { twist=-0.12*r+0.079*sin(6.5*r-t); stepAngle*=0.54; }
-    if (faceType==3) { twist=-0.26*r; stepAngle*=0.81; }
-    if (faceType==4) { twist=-0.23*r; stepAngle*=0.61; }
-    if (faceType==5) { twist=0.53*r+0.065*sin(6.0*r-t); stepAngle*=0.63; }
+    if (faceType==0) { twist=turn*r+0.055*sin(6.5*r-t); stepAngle*=0.585; }
+    if (faceType==3) { twist=turn*r; stepAngle*=0.81; }
+    if (faceType==4) { twist=turn*r; stepAngle*=0.61; }
+    if (faceType==5) { twist=turn*r+0.065*sin(6.0*r-t); stepAngle*=0.63; }
+    float stagger=0.5*mod(layer,2.0);
+    n+=2.0*stagger;
     float u = (a-twist)/stepAngle;
-    float id = floor(u+0.5);
+    float id = floor(u+0.5-stagger)+stagger;
     float width = abs(u-id)*2.0;
     float flank = sat(abs(id)*2.0/n);
     float size = (1.23-0.37*flank+0.11*sin(3.7*id+species+1.7))
                * (0.97+0.022*sin(t+id)+0.026*bands.x);
-    if (faceType==0) size=1.25-0.37*flank+0.11*sin(3.0*id);
+    if (faceType==0) size=1.25-0.32*flank+0.043*sin(3.0*id);
     if (faceType==3) size=1.31-0.45*flank+0.072*cos(3.0*id);
     if (faceType==4) size=1.26-0.38*flank;
     if (faceType==5) size=1.18-0.27*flank+0.08*cos(2.7*id);
+    size=clamp(size*(0.80+0.21*layer),0.10,1.46);
     float along = r/size;
     float taper = (1.0-0.99*smoothstep(0.63,1.023,along))*0.995;
-    if (faceType==0) taper=1.03-0.98*smoothstep(0.74,1.02,along);
+    if (faceType==0) taper=1.02-0.99*smoothstep(0.56,1.02,along);
     if (faceType==3) taper=1.05-1.06*smoothstep(0.47,1.05,along);
+    taper*=1.0-0.065*layer;
     float d=max(max((width-taper)*r*stepAngle*0.5,(along-1.0)*size),
                 max(abs(id)-0.5*n,0.117-r));
     d=max(d,abs(b.y)-1.078);
@@ -657,13 +711,29 @@ Surface plumage(vec2 b,vec3 bands,float t) {
     if (faceType==3) { amethyst=vec3(0.052,0.21,0.123); edge=mix(brass,vec3(0.25,1.0,0.63),k); }
     if (faceType==4) { amethyst=vec3(0.17,0.08,0.16); edge=mix(frost,brass,k); }
     if (faceType==5) { amethyst=vec3(0.36,0.04,0.24); edge=mix(vec3(0.93,0.1,0.38),frost,k); }
+    if (layer==1.0) {
+        amethyst=mix(amethyst,vec3(0.03,0.32,0.45),0.56);
+        edge=mix(edge,frost,0.63);
+    } else if (layer==2.0) {
+        amethyst=mix(amethyst,vec3(0.32,0.046,0.285),0.58);
+        edge=mix(edge,vec3(0.98,0.26,0.62),0.61);
+    }
     vec3 base = mix(amethyst,brass,sat(trim+inside(d+0.009,0.005)*0.04));
     float lit = 0.58+0.31*cos(14.0*r-2.0*t+id*0.7);
     vec3 glow = brass*(0.37*trim+trace(d+0.008,0.008)*0.80)+edge*(
                 (0.4+lit)*lights+lit*trace(path-0.22,0.105)+1.5*fall(2.9*lens)
                 +0.75*trace(lens-0.63,0.08)+0.13*fall(lens));
-    if (faceType==0) glow=fire*trace(d+0.012,0.009)+frost*(0.21+0.56*lit)*pow(ribs,3.0);
+    if (faceType==0) glow=mix(fire,edge,0.38*layer)*trace(d+0.010,0.009)
+                         +mix(frost,edge,0.45*layer)*(0.16+0.40*lit)*pow(ribs,3.0);
     if (faceType==3) glow=brass*0.72*trace(d+0.014,0.014)+edge*lit*trace(tube-0.38,0.19);
+    if (d<1.32*px && kickWaves>0.0) {
+        vec3 pulse=featherPulse(id*stepAngle+0.4*turn,along,layer);
+        float shaft=trace(tube,0.20);
+        float border=trace(d+0.011,0.015);
+        float barbs=0.115+0.42*sq(ribs);
+        float enamel=0.56*fall(lens)+1.15*trace(lens-0.74,0.1);
+        glow+=pulse*(barbs+1.46*shaft+border+0.75*trim+lights+enamel);
+    }
     return Surface(d,height+0.011*trim,base,0.56,glow);
 }
 
@@ -1111,7 +1181,7 @@ Surface nautilus(vec2 b,vec2 eye,vec3 bands,float t) {
 // Coordinates in half-heights. The roots stay on the skull while the tips
 // trail the travelling gust, with shorter waves riding on the long locks.
 vec4 renderCat(vec2 p, vec3 bands, vec2 accent, float blink, float drop,
-               float progress, float px, out vec4 bloom) {
+               float progress, float px) {
 
     // A common slow phase keeps the large locks and fine tips moving together.
     float t = TIME * 1.04719755;
@@ -1177,8 +1247,8 @@ vec4 renderCat(vec2 p, vec3 bands, vec2 accent, float blink, float drop,
     fur += mix(brass,ice,tuftLight)*0.52*trace(r-edge+0.023,0.016);
     fur += 0.16*ice*pow(tuftLight,4.0)*trace(orbit-0.33,0.114);
     earRGB += brass*0.77*trace(ear-0.014,0.013)+0.21*rose*trace(ear-0.066,0.019);
-    bloom=kickPattern(polar,r+0.009*curl+0.004*lock,bands,px);
     if (max(head,pinna)>0.0) {
+        vec4 bloom=kickPattern(polar,r+0.009*curl+0.004*lock,bands,px);
         fur=glaze(fur,bloom,0.43*silk+0.33*hairs+0.24*shine);
         earRGB=glaze(earRGB,bloom*0.72,0.5+0.5*tuft);
     }
@@ -1258,12 +1328,9 @@ vec4 renderFace(vec2 p,vec3 bands,vec2 accent,float blink,float drop,
     center.x+=0.148*(eyeSeparation-0.494);
     vec2 local = b-center;
     float t=TIME*1.04719755;
-    Surface fan=plumage(b,bands,t);
-    vec3 fr=illuminate(fan,p,bands,px);
     vec4 face;
-    vec4 bloom=vec4(0.0);
     if (faceType==1) {
-        face=renderCat(p,bands,accent,blink,drop,progress,px,bloom);
+        face=renderCat(p,bands,accent,blink,drop,progress,px);
     } else {
         Surface surface;
         if (faceType==0) surface=abyss(p,b,local,bands,t);
@@ -1272,19 +1339,27 @@ vec4 renderFace(vec2 p,vec3 bands,vec2 accent,float blink,float drop,
         else surface=nautilus(b,local,bands,t);
         vec3 rgb=illuminate(surface,p,bands,px);
         float alpha=inside(surface.dist,px);
-        if (alpha>0.0 || (ornaments>0.0 && fan.dist<1.32*px)) {
+        if (alpha>0.0) {
             float detail=0.42+0.48*sat(dot(surface.glow,vec3(0.54)))+0.10*sin(35.0*surface.z);
-            bloom=kickPattern(b,length(b)-0.062*surface.z*alpha,bands,px);
+            vec4 bloom=kickPattern(b,length(b)-0.062*surface.z*alpha,bands,px);
             rgb=glaze(rgb,bloom*smoothstep(0.04,0.28,length(rgb)),detail);
         }
         rgb=setEye(rgb,local,axes,side,slope,openness,bands,accent,blink,drop,progress,px);
         face=vec4(clamp(rgb,0.0,1.0)*alpha,alpha);
     }
-    fr=glaze(fr,bloom*0.72,0.6);
+    if (ornaments<=0.0) return face;
+    // Composite the three rows front to back before applying the common
+    // opacity, so the rear vanes never show through the front ones.
+    vec4 wings=vec4(0.0);
+    for (int i=0; i<3; ++i) {
+        Surface fan=plumage(b,bands,t,float(i),px);
+        vec3 fr=illuminate(fan,p,bands,px);
+        float coverage=inside(fan.dist,1.32*px);
+        wings+=vec4(clamp(fr,0.0,1.0),1.0)*coverage*(1.0-wings.a);
+    }
     float spacing = faceType==1 ? 0.78 : 0.62;
-    float fade = smoothstep(spacing,spacing+0.49,b.x);
-    float fa = inside(fan.dist,1.32*px)*ornaments*(1.0-face.a)*(0.16+0.84*fade);
-    return face + vec4(clamp(fr,0.0,1.0)*fa,fa);
+    float fade = smoothstep(spacing-0.09,spacing+0.40,length(b*vec2(1.0,0.72)));
+    return face+wings*ornaments*(1.0-face.a)*(0.16+0.84*fade);
 }
 
 
