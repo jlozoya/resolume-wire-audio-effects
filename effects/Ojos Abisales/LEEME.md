@@ -31,7 +31,7 @@ El selector **faceType** tiene seis opciones. **Ajolote** ocupa el lugar de Rept
 | Pez | La mandíbula del pez abisal se abre con los graves. Se iluminan las branquias y los colmillos, y el señuelo oscila sobre la frente. |
 | Gato | Orienta las orejas, entrecierra los ojos y levanta los bigotes. La diadema destella sobre el pelaje al viento. |
 | Humano | Arquea las cejas, eleva los pómulos y mueve los labios. Puntos de luz siguen las cejas. El halo se expande con el bombo y **motion** regula la ondulación incluso sin música. |
-| Ajolote | Pupilas redondas, mejillas moteadas, sonrisa que se abre al ritmo del bajo y tres branquias móviles a cada lado. Las branquias se iluminan al paso de las ondas. |
+| Ajolote | Frente turquesa, hocico dorado y ojos pequeños y oscuros. Los graves mueven la mandíbula y las patas delanteras. Las seis branquias rosadas se mecen y se iluminan al paso de las ondas. Pon **ornaments** en 0 para ocultar las plumas y conservar las branquias. |
 | Cabra | Levanta las orejas, abre los ollares y mueve el hocico. Un destello recorre la espiral de los cuernos y el disco solar pulsa. |
 | Pulpo | Manto de pigmento en espiral, pupila en W y ocho brazos curvos con ventosas. Las gotas de color se mueven con los brazos. |
 
