@@ -65,7 +65,15 @@ Para escuchar al mismo tiempo, abre **Configuración > Sistema > Sonido > Más o
 
 ## Si se congela la imagen en Arena
 
-Comprueba que el contador de score avance, que **Texture Out** tenga asignado **Spout Out:/** y que en Arena esté activo el emisor **Ojos Abisales**. Con **faceType** en **Humano**, **eyesOnly** desactivado y **ornaments** en 0.75 se ve movimiento incluso sin audio. Si Windows indica que score no responde, recupera la sesión antes de ajustar el audio. Cuando score vuelva a reproducir, revisa el clip Spout en el monitor de composición.
+Si el contador de score avanza y tanto **Composition Monitor** como **Preview Monitor** repiten el mismo cuadro, comprueba que **Texture Out** apunte a **Spout Out:/** y que el clip activo en Arena sea **Ojos Abisales**.
+
+Para recuperar la salida en score 3.9.1, deja Arena abierta. El procedimiento vuelve al inicio del intervalo y puede interrumpir la proyección. Si estás en directo, cambia primero a una capa de respaldo.
+
+1. Pulsa **Stop** (■) en score. Con la reproducción activa, la opción de reconexión está deshabilitada.
+2. En **Device Explorer**, haz clic derecho en **Spout Out** y elige **Reconnect**.
+3. Pulsa **Play** (▶) en score. Dale tiempo al emisor para reconectarse y comprueba el movimiento en ambos monitores de Arena. Con **Pez**, **motion** en 0.45 y **eyesOnly** desactivado, el señuelo se mueve incluso en silencio.
+
+Si el rostro se mueve pero las ondas no reaccionan, comprueba la entrada **spectrum** y usa **testPulse** como se explica arriba. Si score deja de responder, protege tus cambios sin guardar antes de reiniciarlo.
 
 ## Alineación sobre el pez
 
