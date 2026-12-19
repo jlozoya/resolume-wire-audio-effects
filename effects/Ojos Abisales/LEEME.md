@@ -13,7 +13,7 @@ Fuente ISF para ossia score con seis rostros animados, ojos reactivos y fondo tr
 
 Elige el rostro en **faceType**. Para ver el gato, selecciona **Gato**. Activa **eyesOnly** para proyectar solo los ojos del tipo elegido y usar **outputMode**. Desactívalo para volver al rostro completo. Con el rostro activo, **eyeScale** escala toda la cabeza, **positionX** y **positionY** la desplazan y **eyeSeparation** ajusta los ojos dentro de la cara.
 
-- **ornaments** ajusta la opacidad de los abanicos laterales o del halo y el cuello de Humano. En 0 quedan ocultos para proyectar solo la silueta del rostro. En 0.75 acompañan el movimiento del audio. En Pez, Gato, Reptil, Cabra y Pulpo, el abanico tiene tres capas de plumas. Cuando la onda alcanza la base de cada pluma, la luz recorre sus nervaduras hasta la punta y pasa a las filas exteriores. Las escamas y los pétalos quedan sobre la cara. El modo **eyesOnly** siempre los oculta.
+- **ornaments** ajusta la opacidad de los abanicos laterales o del halo y el cuello de Humano. En 0 quedan ocultos para proyectar solo la silueta del rostro. En 0.75 acompañan el movimiento del audio. En Pez, Gato, Ajolote, Cabra y Pulpo, el abanico tiene tres capas de plumas. Cuando la onda alcanza la base de cada pluma, la luz recorre sus nervaduras hasta la punta y pasa a las filas exteriores. Las escamas y los pétalos quedan sobre la cara. El modo **eyesOnly** siempre los oculta.
 - **waveStyle** elige el diseño de cada onda. **Fusión** viene seleccionado y abre una corona de pétalos que deja escamas iridiscentes a su paso. **Mandala** dibuja dos hileras de pétalos largos. **Escamas** enciende arcos superpuestos. Los tres diseños se expanden desde el centro, siguen el relieve del rostro y dejan el iris libre para **irisMandala**.
 - **kickWaves** regula la intensidad de la onda. Empieza en 0.8 y se apaga en 0. Cada ataque de graves inicia una expansión de 0.64 segundos. Se pueden superponer hasta cuatro ondas. Los medios ensanchan los pétalos y los agudos realzan los destellos. Otros ataques de subgraves también pueden disparar el efecto.
 - Para probar las ondas sin música, desactiva **eyesOnly**, deja **audioMix** en 0.85, pon **testBand** en 0 y alterna **testPulse** entre 0 y 1. Devuélvelo a 0 para escuchar la entrada de audio.
@@ -24,18 +24,20 @@ Elige el rostro en **faceType**. Para ver el gato, selecciona **Gato**. Activa *
 
 ## Tipos de rostro
 
-El selector **faceType** conserva los seis tipos. La luz se calcula en tiempo real a partir del relieve de cada superficie. El shader incluye todos los diseños y funciona sin texturas externas.
+El selector **faceType** tiene seis opciones. **Ajolote** ocupa el lugar de Reptil en la posición 3 (cuarta opción). La luz se calcula en tiempo real a partir del relieve de cada superficie. El shader incluye todos los diseños y funciona sin texturas externas.
 
 | Tipo | Diseño |
 |---|---|
-| Pez | Pez abisal con placas branquiales, colmillos y señuelo luminoso. |
-| Gato | Mechones iridiscentes, bigotes al viento y diadema. |
-| Humano | Rostro de ojos luminosos con líneas que recorren los pómulos y la frente. El halo se expande con el bombo y **motion** regula la ondulación incluso sin música. |
-| Reptil | Víbora con escamas en relieve, lengua bífida y crestas. |
-| Cabra | Cuernos estriados, disco solar, barba y pupila horizontal. |
-| Pulpo | Manto bioluminiscente, ocho brazos con ventosas y pupila en W. |
+| Pez | La mandíbula del pez abisal se abre con los graves. Se iluminan las branquias y los colmillos, y el señuelo oscila sobre la frente. |
+| Gato | Orienta las orejas, entrecierra los ojos y levanta los bigotes. La diadema destella sobre el pelaje al viento. |
+| Humano | Arquea las cejas, eleva los pómulos y mueve los labios. Puntos de luz siguen las cejas. El halo se expande con el bombo y **motion** regula la ondulación incluso sin música. |
+| Ajolote | Pupilas redondas, mejillas moteadas, sonrisa que se abre al ritmo del bajo y tres branquias móviles a cada lado. Las branquias se iluminan al paso de las ondas. |
+| Cabra | Levanta las orejas, abre los ollares y mueve el hocico. Un destello recorre la espiral de los cuernos y el disco solar pulsa. |
+| Pulpo | Manto de pigmento en espiral, pupila en W y ocho brazos curvos con ventosas. Las gotas de color se mueven con los brazos. |
 
-**Gato**, **Humano** y **Cabra** tienen párpados. **Pez**, **Reptil** (estilo serpiente) y **Pulpo** conservan la apertura natural al cambiar **`eyeOpening`** o **`audioBlink`**.
+**Gato**, **Humano** y **Cabra** tienen párpados. **Pez**, **Ajolote** y **Pulpo** conservan la apertura natural al cambiar **`eyeOpening`** o **`audioBlink`**.
+
+**motion** ajusta los gestos en reposo y **audioActions** regula su respuesta a la música. Los graves mueven la mandíbula o el manto, los medios modulan la sonrisa o la ondulación y los agudos acentúan las orejas, las cejas y los reflejos. Para ver los gestos con menos ondas, baja **kickWaves**. En **eyesOnly** se mantienen únicamente los ojos del tipo elegido.
 
 ## Mirada, parpadeo y color
 

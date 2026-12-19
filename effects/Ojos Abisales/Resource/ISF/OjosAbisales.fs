@@ -31,7 +31,7 @@
     {"NAME":"irisColor","LABEL":"Color del iris","TYPE":"color","DEFAULT":[0.025,0.96,0.73,1]},
     {"NAME":"autoColor","LABEL":"Color automático RGB","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
     {"NAME":"testBand","LABEL":"Prueba: graves, medios, agudos","TYPE":"float","DEFAULT":0,"MIN":0,"MAX":1},
-    {"NAME":"faceType","LABEL":"Tipo de rostro","TYPE":"long","VALUES":[0,1,2,3,4,5],"LABELS":["Pez","Gato","Humano","Reptil","Cabra","Pulpo"],"DEFAULT":0},
+    {"NAME":"faceType","LABEL":"Tipo de rostro","TYPE":"long","VALUES":[0,1,2,3,4,5],"LABELS":["Pez","Gato","Humano","Ajolote","Cabra","Pulpo"],"DEFAULT":0},
     {"NAME":"audioActions","LABEL":"Acciones musicales","TYPE":"float","DEFAULT":0.8,"MIN":0,"MAX":1},
     {"NAME":"randomLook","LABEL":"Miradas aleatorias","TYPE":"bool","DEFAULT":false},
     {"NAME":"randomInterval","LABEL":"Intervalo de miradas (s)","TYPE":"float","DEFAULT":4,"MIN":2,"MAX":12},
@@ -252,7 +252,7 @@ float crosshair(vec2 p, float feather) {
 vec2 irisScale() {
     if (faceType == 1) return vec2(0.79, 0.84);
     if (faceType == 2) return vec2(0.57, 0.72);
-    if (faceType == 3) return vec2(0.89, 0.92);
+    if (faceType == 3) return vec2(0.96, 0.96);
     if (faceType == 4) return vec2(0.82, 0.78);
     if (faceType == 5) return vec2(0.89, 0.80);
     return vec2(0.79, 0.86);
@@ -269,8 +269,7 @@ float pupilDistance(vec2 iris, float bass, float accent, float drop) {
         return length(iris * vec2(1.0, 1.13)) / (mix(0.16, 0.49, pupilSize) + dilation);
     }
     if (faceType == 3) {
-        float width = mix(0.048, 0.19, pupilSize) + dilation;
-        return abs(iris.x) / width + pow(abs(iris.y) / 0.80, 1.6);
+        return length(iris) / (mix(0.32, 0.79, pupilSize) + dilation);
     }
     if (faceType == 4) {
         vec2 d = abs(iris) / vec2(0.67, mix(0.085, 0.24, pupilSize) + dilation);
@@ -593,6 +592,7 @@ vec3 setEye(vec3 rgb,vec2 local,vec2 axes,float side,float slope,float openness,
     float top = base + (openness+0.18)*aperture*arch*(1.0-0.13*x);
     float lower = base - (0.79*openness-0.18)*aperture*arch*(1.0+0.1*x);
     float d = max(max(e.y-top,lower-e.y),abs(x)-1.0);
+    if (faceType==3 || faceType==5) d=length(e)-1.0;
     float fade = inside(abs(x)-1.01,0.12);
     float aa = px/axes.y;
     if (calibration>0.5) {
@@ -600,9 +600,14 @@ vec3 setEye(vec3 rgb,vec2 local,vec2 axes,float side,float slope,float openness,
         vec4 mark = renderEye(guide,side,bands,accent,blink,drop,progress,aa);
         return rgb*(1.0-mark.a)+mark.rgb;
     }
-    rgb *= 1.0-0.92*fade*fall(d/0.155);
-    rgb += vec3(0.38,0.43,0.54)*fall((e.y-lower+0.080)/0.035)*fade;
-    rgb += vec3(0.065,0.15,0.22)*fall((e.y-top-0.11)/0.08)*fade;
+    if (faceType==3 || faceType==5) {
+        rgb*=1.0-.65*fall(d/.094);
+        rgb+=vec3(.22,.29,.46)*trace(d-.078,.039);
+    } else {
+        rgb *= 1.0-0.92*fade*fall(d/0.155);
+        rgb += vec3(0.38,0.43,0.54)*fall((e.y-lower+0.080)/0.035)*fade;
+        rgb += vec3(0.065,0.15,0.22)*fall((e.y-top-0.11)/0.08)*fade;
+    }
     if (d<aa && aperture>0.002) {
         vec2 globe = vec2(e.x*side,e.y);
         vec4 eye = renderEye(globe,side,bands,accent,0.0,drop,progress,aa);
@@ -626,9 +631,9 @@ vec3 featherPulse(float direction,float along,float layer) {
     float y=normalize(root).y;
     float radius=1.014-0.11*y;
     if (faceType==1) radius=0.94-0.085*y-0.15*abs(y);
-    if (faceType==3) radius=0.79+0.21*sin(4.3*root.y);
+    if (faceType==3) radius=.728-.101*abs(y);
     if (faceType==4) radius=0.61+0.09*abs(y);
-    if (faceType==5) radius=0.74+0.04*y;
+    if (faceType==5) radius=.78+.123*y;
     // Travelling delay in radial units, first along a vane, then to the
     // next row. The impact colour is shared by the whole vane.
     float delay=0.138*layer+0.084*smoothstep(0.46,1.0,along);
@@ -663,7 +668,7 @@ Surface plumage(vec2 b,vec3 bands,float t,float layer,float px) {
     float turn = 0.23+0.18*sin(species*1.9);
     if (faceType==0) turn=-0.12;
     if (faceType==3) turn=-0.26;
-    if (faceType==4) turn=-0.23;
+    if (faceType==3) turn=-0.043;
     if (faceType==5) turn=0.53;
     float twist = turn*r + 0.085*sin(4.8*r+t)*windStrength;
     float n = faceType==4 ? 5.0 : 7.0;
@@ -673,7 +678,7 @@ Surface plumage(vec2 b,vec3 bands,float t,float layer,float px) {
     float stepAngle = 2.0*span/n;
     if (faceType==0) { twist=turn*r+0.055*sin(6.5*r-t); stepAngle*=0.585; }
     if (faceType==3) { twist=turn*r; stepAngle*=0.81; }
-    if (faceType==4) { twist=turn*r; stepAngle*=0.61; }
+    if (faceType==3) { twist=turn*r+.068*sin(t+3.*r); stepAngle*=.82; }
     if (faceType==5) { twist=turn*r+0.065*sin(6.0*r-t); stepAngle*=0.63; }
     float stagger=0.5*mod(layer,2.0);
     n+=2.0*stagger;
@@ -684,7 +689,7 @@ Surface plumage(vec2 b,vec3 bands,float t,float layer,float px) {
     float size = (1.23-0.37*flank+0.11*sin(3.7*id+species+1.7))
                * (0.97+0.022*sin(t+id)+0.026*bands.x);
     if (faceType==0) size=1.25-0.32*flank+0.043*sin(3.0*id);
-    if (faceType==3) size=1.31-0.45*flank+0.072*cos(3.0*id);
+    if (faceType==3) size=1.31-.22*flank+.048*cos(3.*id);
     if (faceType==4) size=1.26-0.38*flank;
     if (faceType==5) size=1.18-0.27*flank+0.08*cos(2.7*id);
     size=clamp(size*(0.80+0.21*layer),0.10,1.46);
@@ -708,7 +713,7 @@ Surface plumage(vec2 b,vec3 bands,float t,float layer,float px) {
     vec3 amethyst=mix(vec3(0.19,0.054,0.39),vec3(0.035,0.21,0.44),k);
     vec3 edge=mix(vec3(0.73,0.14,0.93),frost,k);
     if (faceType==0) { amethyst=vec3(0.044,0.19,0.33); edge=mix(frost,fire,k); }
-    if (faceType==3) { amethyst=vec3(0.052,0.21,0.123); edge=mix(brass,vec3(0.25,1.0,0.63),k); }
+    if (faceType==3) { amethyst=vec3(.22,.041,.42); edge=mix(frost,vec3(1.,.063,.25),k); }
     if (faceType==4) { amethyst=vec3(0.17,0.08,0.16); edge=mix(frost,brass,k); }
     if (faceType==5) { amethyst=vec3(0.36,0.04,0.24); edge=mix(vec3(0.93,0.1,0.38),frost,k); }
     if (layer==1.0) {
@@ -725,7 +730,7 @@ Surface plumage(vec2 b,vec3 bands,float t,float layer,float px) {
                 +0.75*trace(lens-0.63,0.08)+0.13*fall(lens));
     if (faceType==0) glow=mix(fire,edge,0.38*layer)*trace(d+0.010,0.009)
                          +mix(frost,edge,0.45*layer)*(0.16+0.40*lit)*pow(ribs,3.0);
-    if (faceType==3) glow=brass*0.72*trace(d+0.014,0.014)+edge*lit*trace(tube-0.38,0.19);
+    if (faceType==3) glow=vec3(1.,.34,.57)*trace(d+.014,.014)+edge*lit*trace(tube-.38,.19);
     if (d<1.32*px && kickWaves>0.0) {
         vec3 pulse=featherPulse(id*stepAngle+0.4*turn,along,layer);
         float shaft=trace(tube,0.20);
@@ -735,6 +740,20 @@ Surface plumage(vec2 b,vec3 bands,float t,float layer,float px) {
         glow+=pulse*(barbs+1.46*shaft+border+0.75*trim+lights+enamel);
     }
     return Surface(d,height+0.011*trim,base,0.56,glow);
+}
+
+// Hold the eye sockets steady for mapping. The jaw follows the bass,
+// the cheeks follow the midrange and short accents lift ears and brows.
+vec3 expression(vec3 bands,float t) {
+    vec4 elapsed=vec4(waveLife+afterglow)-IMG_NORM_PIXEL(kickState,vec2(.75,.5));
+    vec4 attacks=smoothstep(vec4(0.),vec4(.098),elapsed)*
+                 (1.0-smoothstep(vec4(.106),vec4(.345),elapsed));
+    float beat=max(max(attacks.x,attacks.y),max(attacks.z,attacks.w));
+    vec3 idle=vec3(.27+.25*sin(2.17*t),.49+.47*sin(1.38*t+.6),
+                   .73*pow(.5+.5*cos(2.61*t-.9),8.0));
+    vec3 sound=vec3(.68*beat+.42*bands.x,1.23*bands.y+.28*beat,
+                    bands.z*1.35+.38*beat);
+    return clamp(idle*motion+sound*audioActions,0.,1.);
 }
 
 
@@ -763,16 +782,19 @@ vec4 ascent(vec2 p,vec3 bands,vec2 accent,float blink,float drop,
     float x=b.x, y=b.y;
     float side=p.x<0.0 ? -1.0 : 1.0;
     vec2 eye=b-vec2(0.306+0.138*(eyeSeparation-0.494),0.125);
+    vec3 act=expression(bands,t);
     float pulse=0.5+0.5*sin(t);
+    float delight=act.y+.16*motion*sin(1.6*t+side*.61);
+    float lift=.063*act.z+.033*act.x+.009*side*motion*sin(1.5*t);
     float phase=t;
     float flow=0.17+0.66*motion+0.14*bands.y;
     float up=phase*2.0;
     float head=faceOutline(b);
-    float cheek=bump(b,0.398,-0.078+0.32*(x-0.40),0.174,0.146);
+    float cheek=bump(b,.398,-.078+.32*(x-.40)+.051*delight,.174,.146);
     float cheekHollow=bump(b,0.49,-0.357+0.87*(x-0.442),0.154,0.213);
     float eyelid=bump(eye,0.0,0.0,0.149,0.069);
     float socket=bump(eye,0.0,0.024,0.222,0.126);
-    float brow=eye.y-0.13+1.72*sq(eye.x-0.048);
+    float brow=eye.y-.13-lift+1.72*sq(eye.x-.048);
     float brows=fall(brow/0.098)*fall(eye.x/0.239);
     float nose=bump(b,0.0,-0.047,0.094,0.256);
     float tip=bump(b,0.0,-0.203,0.093,0.073);
@@ -782,12 +804,13 @@ vec4 ascent(vec2 p,vec3 bands,vec2 accent,float blink,float drop,
     float baseNose=bump(b,0.0,-0.265,0.146,0.057);
     float chin=bump(b,0.0,-0.747,0.196,0.106);
     float mouth=bump(b,0.0,-0.436,0.282,0.166);
-    float corners=bump(b,0.248,-0.49,0.042,0.034);
-    float lip=y+0.489-0.004*fall((x-0.099)/0.095)+0.002*fall(x/0.038);
+    float smile=.069*delight-.019*act.x;
+    float corners=bump(b,.248,-.49+smile,.042,.034);
+    float lip=y+.489-.004*fall((x-.099)/.095)+.002*fall(x/.038)-smile*sq(sat(x/.248));
     float spread=1.0-smoothstep(0.068,0.268,x);
     float upper=(0.062+0.020*fall((x-0.060)/0.069))*spread;
     float lower=0.084*sqrt(spread);
-    float gap=(0.006+0.026*bands.x)*spread;
+    float gap=(.006+.078*act.x+.016*bands.x)*spread;
     float lips=inside(max(lip-upper,-lip-lower-gap),0.008)*inside(x-0.261,0.012);
     float crease=trace(lip+0.5*gap,0.013+gap)*inside(x-0.264,0.017);
 
@@ -879,10 +902,13 @@ vec4 ascent(vec2 p,vec3 bands,vec2 accent,float blink,float drop,
     // lower rim. Both curves follow the projected eye spacing.
     float wingLine=eye.y-0.092+2.41*sq(eye.x-0.024);
     float liner=band(eye.x,-0.165,0.267,0.046);
+    rgb+=sun*(.41+.7*act.z)*trace(brow,.009)*fall((eye.x-.04)/.172);
+    float stars=length(vec2(fract((eye.x-.04)*21.)-.5,(brow-.038)*23.));
+    rgb+=white*trace(stars,.23)*fall((eye.x-.04)/.164)*(.4+.68*act.z);
     rgb=mix(rgb,indigo*0.45,0.68*fall(wingLine/0.024)*liner*(0.36+0.64*eyeOpening*(1.0-blink)));
     rgb+=vec3(0.26,0.27,0.39)*trace(eye.y+0.068-0.71*eye.x*eye.x,0.013)*fall(eye.x/0.136);
     vec2 gazePlane=vec2(eye.x,eye.y+0.028*sq(eye.x/0.166)-0.015);
-    rgb=setEye(rgb,gazePlane,vec2(0.164,0.145),side,-0.006,0.437,bands,accent,blink,drop,progress,px);
+    rgb=setEye(rgb,gazePlane,vec2(0.164,0.145),side,-0.006,(.438+.15*act.z-.104*delight),bands,accent,blink,drop,progress,px);
     // Neck and shoulders below the chin. The outer ribs blend into
     // the same travelling waves as the temples and the coronal stream.
     float radius=length(b*vec2(0.79,1.0));
@@ -937,14 +963,15 @@ Surface abyss(vec2 p,vec2 b,vec2 eye,vec3 bands,float t) {
     float a=atan(y+0.116,x+0.0001);
     float r=length(b+vec2(0,0.116));
     float shell=oval(b,vec2(0,-0.102),vec2(0.987,0.868));
-    float hinge=0.025*bands.x;
-    vec2 aperture=vec2(0.746,0.419+hinge);
+    vec3 act=expression(bands,t);
+    float hinge=-.05+.092*act.x+.012*bands.x;
+    vec2 aperture=vec2(.726+.038*act.y,.419+hinge);
     vec2 mouth=(b-vec2(0.0,-0.404-hinge))/aperture;
     float u=atan(mouth.y,mouth.x+0.0001);
     float v=length(mouth)-1.0;
     float lip=0.435*v;
     float orbit=length(eye*vec2(1.0,1.08));
-    float folds=0.5+0.5*cos(36.0*r+4.0*sin(2.0*a)-3.0*a);
+    float folds=.5+.5*cos(36.*r+4.*sin(2.*a+act.y)-3.*a-1.45*act.x*sat(x));
     float brow=orbit-0.29+0.043*cos(a*7.0);
 
     float spine=0.5+0.5*cos(22.0*a+4.0*r);
@@ -959,7 +986,12 @@ Surface abyss(vec2 p,vec2 b,vec2 eye,vec3 bands,float t) {
     float pores=ticks(2.0*u,29.0);
     vec3 glow=frost*(0.84*trace(length(vec2(pores*0.117,lip-0.067)),0.018)
                +0.51*trace(brow-0.033,0.008)+0.31*trace(d+0.011,0.014)
-               +0.24*pow(spine,6.0)*cheek);
+               +(.24+.41*act.z)*pow(spine,6.0)*cheek);
+    float gill=36.*(r+.14*y*y)-3.*act.x;
+    float slit=pow(.5+.5*cos(gill),6.)*cheek*band(y,-.53,.035,.12);
+    z-=slit*.034;
+    color*=1.-.6*slit;
+    glow+=mix(frost,brass,act.y)*slit*(.31+.84*act.x);
     glow+=fire*(0.44*trace(lip,0.018)+0.32*trace(orbit-0.263,0.011));
     Surface s=Surface(d,z,color,0.46,glow);
     if (v<0.0) {
@@ -975,76 +1007,125 @@ Surface abyss(vec2 p,vec2 b,vec2 eye,vec3 bands,float t) {
         s.z=0.043*fang+0.065*sqrt(max(0.0,width*width-tooth*tooth));
         s.polish=0.18*fang;
         s.glow=mix(vec3(0.004,0.002,0.011),mix(fire,vec3(0.9,0.86,0.59),sat(q)),fang*(0.22+0.53*root));
-        s.glow+=fire*exp(13.0*v)*0.25;
+        float throat=fall((v+.67)/.2)*(.5+.5*sin(31.*v-3.*t+3.*sin(6.*u)));
+        s.glow+=fire*exp(13.0*v)*.25+vec3(.21,.095,.63)*throat*(.13+.74*act.x)*(1.-fang);
+        s.glow+=brass*fang*fall((q-.86+.21*act.x)/.106)*(.38+.68*act.z);
     }
     // A thin arched stalk, lit from the droplet at its tip.
-    float bend=0.032*sin(t)*windStrength;
-    vec2 hook=p-vec2(0.19+bend,0.774);
-    float stalk=max(abs(length(hook)-0.225)-0.014,0.69-y);
-    float lamp=length(hook-vec2(0.225,0.0));
+    float bend=.14*motion*sin(t*1.4)+.31*act.z;
+    vec2 hook=tilt(p-vec2(-.035,.774),bend)-vec2(.225,0.);
+    float stalk=max(abs(length(hook)-.225)-.014,-.079-hook.y);
+    float lamp=length(hook-vec2(.225,.0));
     if (min(stalk,lamp-0.102)<s.dist) {
         s.dist=min(stalk,lamp-0.102);
         s.z=0.14*dome(s.dist,0.105);
         s.color=metal;
-        s.glow=frost*(0.36+0.41*trace(lamp-0.082,0.008))
-              + vec3(0.96,0.88,0.54)*(1.45+bands.x)*fall(lamp/0.062);
+        s.glow=mix(frost,fire,act.z)*(.36+.74*trace(lamp-.082,.008))
+              +vec3(.96,.88,.54)*(1.35+act.x)*fall(lamp/(.047+.034*act.x));
     }
     return s;
 }
 
 
-// Viper: keeled scales fitted to the brow, flared hood and muzzle.
-Surface viper(vec2 p,vec2 b,vec2 eye,vec3 bands,float t) {
+// Branchial stalks with paired filaments. Bend the spine and its
+// filaments in the same local frame, with a lag towards each tip.
+Surface branchia(vec2 b,float k,float side,vec3 act,float t) {
+    vec2 base=vec2(.59-.05*k,.062+.18*k);
+    float phase=2.2*t+1.78*k+.41*side;
+    float swing=motion*.15*sin(phase)+(.12*k-.052)*act.x+.16*act.z;
+    float angle=.24+.815*k+swing;
+    vec2 g=tilt(b-base,angle);
+    float reach=.75-.035*k+.049*act.x;
+    float u=sat(g.x/reach);
+    float path=.052*sin(u*5.23+.9*k)+u*u*(.115*motion+.063*act.y)*sin(phase-4.3*u);
+    float y=g.y-path;
+    float core=length(vec2(g.x-u*reach,y))-(.073-.048*u);
+    float v=abs(y);
+    float row=17.*u-3.68*v+.55*sin(phase+14.*v+7.*u)+.26*sign(y)
+              +1.08*sq(v/.214)*sin(9.*u-phase);
+    float f=fract(row+.5)-.5;
+    float spread=.046+.129*pow(max(0.,sin(3.141593*u)),.68)+.021*cos(floor(row+.5)*4.1+k);
+    float barb=length(vec2(f*.042,max(v-spread,0.)))-(.025-.019*sat(v/spread));
+    barb=max(barb,max(.063-g.x,g.x-reach));
+    float d=min(core,barb);
+    vec3 rose=vec3(1.,.03,.295);
+    vec3 violet=vec3(.31,.016,.61);
+    float pearlTip=fall((v-spread+.009)/.021);
+    vec3 hue=mix(rose,vec3(.15,.91,1.),smoothstep(.44,1.1,u+.46*v));
+    float keel=trace(y,.026);
+    vec3 pigment=mix(violet,hue,sat(.42+2.3*v+.26*cos(12.*u)));
+    vec3 glow=hue*(.17+.26*trace(f,.187)+.09*sin(12.*u-3.*t))+
+              mix(rose,pearl,.5)*(.52*keel+.48*pearlTip);
+    glow+=vec3(1.,.63,.17)*fall((u-.56-.34*sin(phase))/.089)*(.14+.53*act.z);
+    glow+=featherPulse(angle,u,0.)*(.3+.83*keel+pearlTip);
+    float z=.045*fall(y/.06)+.004*dome(barb,.013);
+    return Surface(d,z,pigment*.63,.19,glow);
+}
+
+Surface axolotl(vec2 b,vec2 eye,vec3 act,float side,float t,out float paint) {
+    paint=1.;
     float x=b.x,y=b.y;
-    float hood=0.79+0.19*sin(4.3*y)-0.27*smoothstep(0.0,0.59,-y);
-    float d=oval(b,vec2(0.0,0.099),vec2(hood,0.879));
-    float snout=oval(b,vec2(0.0,-0.385),vec2(0.395,0.364));
-    d=softUnion(d,snout,0.121);
-    float crest=y-0.275-0.45*x+0.094*sin(5.37*x);
-    float horn=max(abs(crest+0.084)-0.19+0.181*x,x-1.056);
-    d=softUnion(d,horn,0.046);
-    float orbit=length(eye*vec2(1.0,1.36));
-    float bridge=x-0.19-0.35*sq(y+0.075);
-    float spine=0.115*fall(bridge/0.083);
-    float brow=fall(crest/0.107);
-    float lip=y+0.562-0.438*x*x;
-    float nostril=oval(tilt(b-vec2(0.195,-0.332),-0.68),vec2(0.0),vec2(0.036,0.079));
-
-    // Overlapping rows of diamond scales with a raised central keel.
-    vec2 uv=vec2(x*8.0,8.3*y-3.4*x*x+0.6*cos(4.3*x+1.0));
-    vec2 tile=fract(uv)-0.5;
-    vec2 other=fract(uv+0.5)-0.5;
-    if (dot(other,other)<dot(tile,tile)) tile=other;
-    float scale=abs(tile.x)+abs(tile.y);
-    float keel=1.0-smoothstep(0.09,0.51,scale);
-    float field=0.5+0.5*cos(14.0*x-6.0*y+1.26*sin(8.0*y));
-    float z=0.33*dome(d,0.71)+spine+0.126*brow+0.075*fall((orbit-0.317)/0.056)
-          +0.174*dome(snout,0.48)+0.016*keel-0.053*fall(lip/0.044);
-    vec3 patina=mix(vec3(0.026,0.135,0.128),vec3(0.039,0.57,0.43),field);
-    vec3 base=mix(patina,brass,0.67*brow+0.21*fall(bridge/0.057))*(0.63+0.37*keel);
-    vec3 glow=vec3(0.38,1.0,0.36)*(0.32*trace(crest,0.012)+0.46*trace(orbit-0.293,0.009)
-              +0.28*keel*pow(field,7.0)*smoothstep(0.27,0.91,x));
-    glow+=brass*(0.64*trace(lip+0.029,0.011)+0.65*trace(d+0.022,0.013));
-    Surface s=Surface(d,z,base,0.34,glow);
-    seam(s,lip,0.024,vec3(0.0),1.0);
-    seam(s,bridge-0.013,0.012,brass*0.76,smoothstep(-0.28,0.34,y));
-    s.color*=smoothstep(-0.008,0.009,nostril);
-    s.z-=0.05*inside(nostril,0.014);
-    float fork=abs(p.x-0.034*sin(3.0*t+7.0*y)*smoothstep(0.54,1.0,-y));
-    float tongue=max(abs(fork-max(0.0,-y-0.898)*0.48)-0.031*(1.0-smoothstep(0.79,1.09,-y)),
-                     max(y+0.56,-1.091-y));
-    if (tongue<0.0 || (y< -0.77 && tongue<0.005)) {
-        s=Surface(min(s.dist,tongue),0.06*dome(tongue,0.044),vec3(0.58,0.008,0.17),0.6,vec3(0.35,0.016,0.069));
+    float breath=.046*act.x;
+    float jaw=oval(b,vec2(0,-.137-breath),vec2(.768+.041*act.y,.428+.45*breath));
+    float brow=oval(b,vec2(0,.059),vec2(.728,.515));
+    float orbit=length(eye);
+    float d=softUnion(softUnion(jaw,brow,.152),orbit-.25,.111);
+    if (d>.0 && x>.25) {
+        Surface fans=Surface(2.,0.,vec3(0.),0.,vec3(0.));
+        for (int i=0;i<3;++i) {
+            Surface g=branchia(b,float(i)-1.,side,act,t);
+            if (g.dist<fans.dist) fans=g;
+        }
+        if (fans.dist<d) { paint=0.; return fans; }
     }
-    return s;
-}
 
+    // A soft snout, two small nares, cheek lights and an upturned lip.
+    float cheek=bump(b,.49,-.18+.038*act.y,.167,.096);
+    float nares=oval(tilt(b-vec2(.131,-.062),.34),vec2(0.),vec2(.021,.012));
+    float bridge=bump(b,0.,-.078,.197,.089);
+    float smile=.36+.055*act.y;
+    float lip=y+.255-(.081+.076*act.y)*sq(x/smile);
+    float taper=1.-smoothstep(.08,smile,x);
+    float gap=(.018+.134*act.x)*taper;
+    float mouth=max(max(lip,-lip-gap),x-smile);
+    float corner=bump(b,smile,-.173+.076*act.y,.024,.018);
+    float rim=trace(d+.016,.01);
+    float arc=length((b-vec2(0.,-.29))*vec2(.88,1.));
+    float bandA=trace(arc-.67,.014)*smoothstep(.12,.39,y);
+    float blip=bandA*trace(sin(42.*x),.49);
+    float flecks=length(fract(17.*vec2(x,y+1.25*x*x)+vec2(.21,.6))-.5);
+    float speck=trace(flecks,.205)*sat(cheek*2.3+smoothstep(.26,.45,y));
+    float jewel=length(vec2(x*1.42,y-.295));
+    float filigree=trace(arc-.558,.007)*smoothstep(.23,.44,y);
+    float star=trace(x+.56*abs(y-.295),.056);
+    float bead=trace(jewel-.097,.01)*(.64+.34*cos(16.*atan(y-.295,x+.00001)));
+    vec3 pink=vec3(1.,.125,.46);
+    vec3 lilac=vec3(.42,.22,.95);
+    vec3 hue=mix(lilac,pink,sat(.24+.58*y+.32*sin(8.3*arc+1.6*x+.88*t)));
+    hue=mix(hue,vec3(1.,.63,.68),sat(.62*dome(d,.32)+.18*bridge+.18*cos(6.*x)));
+    hue=mix(hue,pink,cheek*.96);
+    float shade=.40+.50*dome(d,.63);
+    float z=.27*sqrt(max(.001,1.-sq(x/.816)-sq((y+.016)/.606)))+.036*cheek+.013*bridge+.052*fall((orbit-.225)/.042);
+    vec3 glow=hue*.26+frost*(.53*rim+.24*bandA)+pearl*(.68*speck+.80*blip);
+    glow+=vec3(.28,.64,1.)*(bead+.36*filigree)+vec3(1.,.68,.24)*star*(1.2+act.z);
+    glow+=vec3(1.,.43,.19)*.89*trace(orbit-.214,.013);
+    hue*=1.-.92*inside(nares,.008);
+    glow+=pink*.32*cheek*(1.+act.y);
+    float opening=max(inside(mouth,.008),corner);
+    float tongue=bump(b,0.,-.258-gap,.156,.04);
+    hue=mix(hue,vec3(.072,.007,.106)+.73*pink*tongue,opening);
+    glow*=1.-sat(opening+inside(nares,.006));
+    glow+=pink*.48*trace(lip+gap+.021,.015)*taper;
+    z+=.014*fall((lip+gap+.026)/.021)*taper-.021*opening;
+    return Surface(d,z,hue*shade,.22,glow);
+}
 
 // Mountain oracle. The horn follows a tapered spiral from the crown down
 // to the curl at the jaw. Transverse rings follow its changing radius.
 Surface oracle(vec2 p,vec2 b,vec2 eye,vec3 bands,float t) {
     float x=b.x,y=b.y;
-    float drift=windStrength*(0.041+0.035*bands.x)*sin(2.0*t+4.0*y);
+    vec3 act=expression(bands,t);
+    float drift=windStrength*(.041+.035*bands.x)*sin(2.*t+4.*y)+.042*act.y*sin(t);
     float whisk = abs(p.x-drift*smoothstep(0.57,1.03,-y));
     float throat = whisk/(1.28+y);
     float flow = 0.72*throat+0.093*sin(8.0*y+5.0*x)+0.027*sin(17.0*y+3.0*x);
@@ -1069,8 +1150,9 @@ Surface oracle(vec2 p,vec2 b,vec2 eye,vec3 bands,float t) {
 
     // Set the muzzle forward, with a divided upper lip and nostril folds.
     float snout=max(y+0.383+0.87*x*x,-y-0.579+0.53*x);
-    float nostril=oval(tilt(b-vec2(0.123,-0.459),0.39),vec2(0),vec2(0.068,0.022));
-    float lip=y+0.617+0.048*sin(13.7*x);
+    vec2 nostrilSize=vec2(.068+.012*act.x,.022+.016*act.x);
+    float nostril=oval(tilt(b-vec2(.123,-.459),.39),vec2(0),nostrilSize);
+    float lip=y+.617+.048*sin(13.7*x)-.052*act.y*sat(x/.21);
     float velvet=inside(snout,0.021);
     s.color=mix(s.color,vec3(0.129,0.086,0.093),velvet);
     s.z=mix(s.z,0.326-0.78*sq(x)-1.45*sq(y+0.438),inside(muzzle,0.043));
@@ -1078,19 +1160,22 @@ Surface oracle(vec2 p,vec2 b,vec2 eye,vec3 bands,float t) {
     s.color*=1.0-inside(nostril,0.012);
     s.glow*=smoothstep(-0.38,-0.24,y);
     s.glow+=brass*0.58*trace(snout,0.011);
-    seam(s,lip,0.018,vec3(0.0),inside(x-0.24,0.03));
+    float part=.046*act.x*inside(x-.194,.035);
+    seam(s,abs(lip+.5*part)-.5*part,.016,vec3(.063,.006,.021),inside(x-.24,.03));
+    s.color*=1.-inside(abs(lip+.5*part)-.5*part,.006);
     seam(s,x,0.008,vec3(0.0),band(y,-0.618,-0.55,0.016));
 
     // A sunburst inlay over the forehead.
     vec2 jewel=b-vec2(0.0,0.445);
     float radius=length(jewel);
-    float ray=0.5+0.5*cos(24.0*atan(jewel.y,x+0.00001)+4.0*radius);
+    float spin=1.1*t*motion+act.x;
+    float ray=.5+.5*cos(24.*atan(jewel.y,x+.00001)+4.*radius+3.5*sin(spin));
     float disc=radius-0.184-0.058*pow(ray,3.0);
     float inlay=inside(disc,0.009);
     s.z+=inlay*(0.049+0.033*ray);
     s.color=mix(s.color,mix(metal,brass,ray),inlay);
     s.glow+=brass*(trace(disc,0.009)+0.58*trace(radius-0.111,0.011));
-    s.glow+=frost*(1.6*fall(radius/0.048)+0.54*trace(radius-0.069,0.013));
+    s.glow+=frost*((1.6+act.z)*fall(radius/(.048+.022*act.x))+.54*trace(radius-.069,.013));
 
     if (face>0.0) {
         float fibres=0.5+0.5*cos(143.0*flow+3.0*sin(35.0*flow));
@@ -1110,73 +1195,187 @@ Surface oracle(vec2 p,vec2 b,vec2 eye,vec3 bands,float t) {
             float gilded=0.13+0.52*ribs+0.25*trace(stripe-0.68,0.14);
             s=Surface(horn,sqrt(max(0.0,w*w-sq(length(v)-radiusH)))+0.029*w*ribs,
                       mix(metal*0.32,brass,gilded),0.82,
-                      brass*(0.48*trace(horn+0.011,0.012)+0.21*pow(ribs,6.0)));
+                      brass*(.48*trace(horn+.011,.012)+.21*pow(ribs,6.0)));
+            s.glow+=mix(frost,brass,.46)*fall((u-4.62*act.x-.17)/.27)*(.21+.65*act.x);
         }
-        vec2 earP=tilt(b-vec2(0.766,0.107),0.204);
+        float flick=.46*act.z+.106*motion*sin(t*2.6+sign(p.x));
+        vec2 earP=tilt(b-vec2(.435,.17),-.204+flick)-vec2(.331,0.);
         float ear=oval(earP,vec2(0,0.028*cos(9.0*earP.x)),vec2(0.348,0.119));
         if (ear<0.0 || ear<s.dist) {
             s=Surface(ear,0.061*fall((ear+0.039)/0.033),mix(metal,brass,exp(17.0*min(ear,0.0))),
-                      0.49,brass*0.46*trace(ear+0.012,0.011));
+                      .49,brass*.46*trace(ear+.012,.011));
+            s.glow+=brass*.34*trace(earP.y-.028*cos(9.*earP.x),.016);
         }
     }
     return s;
 }
 
 
-// Four pairs of articulated arms. Suction cups use the same coordinates
-// as the tube so that their highlights follow the current.
-Surface nautilus(vec2 b,vec2 eye,vec3 bands,float t) {
-    float x=b.x,y=b.y;
-    float mantle=oval(b,vec2(0.0,0.37),vec2(0.629+0.016*bands.x,0.672));
-    float r=length(eye);
-    float d=softUnion(mantle,r-0.295,0.119);
-    float orbit=r-0.246;
-    float a=atan(x+0.0001,y+0.256);
-    float f=13.0*a+0.55*sin(8.0*y+t)+2.0*y;
-    float rib=0.5+0.5*cos(f);
-    float groove=0.5+0.5*cos(f*3.0);
-    float spots=length(vec2(0.092*(fract(y*10.0)-0.5),0.046*sin(1.5*f)));
-    vec3 irisBlue=vec3(0.106,0.78,1.0);
-    vec3 dusk=mix(vec3(0.096,0.018,0.25),vec3(0.81,0.076,0.176),rib);
-    vec3 biolume=mix(irisBlue,vec3(1.0,0.20,0.47),groove);
-    float pearlRow=trace(spots,0.021)*smoothstep(-0.1,0.33,y);
-    float z=0.49*dome(mantle,0.76)+0.064*rib+0.014*groove+0.079*fall(orbit/0.054);
-    vec3 glow=biolume*(pearlRow+0.39*trace(orbit,0.012)+0.34*pow(groove,5.0));
-    glow+=brass*(trace(d+0.021,0.011)+0.65*trace(orbit-0.029,0.012));
-    Surface s=Surface(d,z,dusk,0.63,glow);
-    if (y<0.31) {
-        for (int i=3;i>=0;--i) {
+// Nearest point, side of the centreline and longitudinal coordinate.
+// Each cubic continues the preceding one, including the small spiral tips.
+vec2 cubicPoint(vec2 a,vec2 b,vec2 c,vec2 d,float u) {
+    float v=1.0-u;
+    return v*v*v*a+3.0*v*u*(v*b+u*c)+u*u*u*d;
+}
+
+void armArc(inout vec3 hit,vec2 p,vec2 a,vec2 b,vec2 c,vec2 d,float start,float span) {
+    vec2 prev=a;
+    for (int j=1; j<=18; ++j) {
+        float u=float(j)/18.;
+        vec2 next=cubicPoint(a,b,c,d,u);
+        vec2 line=next-prev;
+        float f=sat(dot(p-prev,line)/max(0.0000001,dot(line,line)));
+        vec2 delta=p-prev-f*line;
+        float rr=dot(delta,delta);
+        if (rr<hit.x)
+            hit=vec3(rr,sign(line.x*delta.y-line.y*delta.x),start+(u+(f-1.0)/18.)*span);
+        prev=next;
+    }
+}
+
+vec3 armPath(vec2 p,int arm) {
+    vec3 h=vec3(8.0,0.0,0.0);
+    if (arm==0) {
+        armArc(h,p,vec2(.34,.30),vec2(.62,.19),vec2(1.05,.49),vec2(.768,.59),0.,.43);
+        armArc(h,p,vec2(.768,.59),vec2(.505,.675),vec2(.56,.88),vec2(.73,.90),.43,.30);
+        armArc(h,p,vec2(.73,.90),vec2(.902,.92),vec2(.886,.72),vec2(.752,.75),.73,.19);
+        armArc(h,p,vec2(.752,.75),vec2(.672,.768),vec2(.71,.849),vec2(.764,.82),.92,.08);
+    } else if (arm==1) {
+        armArc(h,p,vec2(.26,.266),vec2(.54,-.065),vec2(.85,.062),vec2(1.04,.285),0.,.51);
+        armArc(h,p,vec2(1.04,.285),vec2(1.245,.526),vec2(1.426,.22),vec2(1.283,.116),.51,.28);
+        armArc(h,p,vec2(1.283,.116),vec2(1.165,.03),vec2(1.087,.22),vec2(1.19,.254),.79,.15);
+        armArc(h,p,vec2(1.19,.254),vec2(1.25,.274),vec2(1.26,.202),vec2(1.215,.197),.94,.06);
+    } else if (arm==2) {
+        armArc(h,p,vec2(.143,.238),vec2(.33,-.24),vec2(.947,.06),vec2(.957,-.417),0.,.42);
+        armArc(h,p,vec2(.957,-.417),vec2(.965,-.783),vec2(.406,-.802),vec2(.443,-.464),.42,.31);
+        armArc(h,p,vec2(.443,-.464),vec2(.472,-.199),vec2(.811,-.302),vec2(.753,-.491),.73,.19);
+        armArc(h,p,vec2(.753,-.491),vec2(.72,-.609),vec2(.55,-.534),vec2(.644,-.442),.92,.08);
+    } else {
+        armArc(h,p,vec2(.09,.242),vec2(.026,-.09),vec2(.414,-.105),vec2(.251,-.426),0.,.43);
+        armArc(h,p,vec2(.251,-.426),vec2(.115,-.694),vec2(.508,-.786),vec2(.349,-.96),.43,.32);
+        armArc(h,p,vec2(.349,-.96),vec2(.219,-1.102),vec2(.014,-.943),vec2(.096,-.814),.75,.17);
+        armArc(h,p,vec2(.096,-.814),vec2(.157,-.718),vec2(.277,-.811),vec2(.189,-.873),.92,.08);
+    }
+    return h;
+}
+
+vec2 armDrift(vec2 p,float phase,float flex) {
+    float reach=smoothstep(.18,.91,length(p-vec2(.21,.31)));
+    return reach*flex*vec2(.106*sin(phase+4.7*p.y),.078*cos(phase+3.7*p.x));
+}
+
+Surface octopus(vec2 b,vec2 eye,vec3 bands,float t,float side) {
+    const vec3 blue=vec3(.014,.47,.94);
+    const vec3 pink=vec3(1.0,.037,.29);
+    const vec3 honey=vec3(1.,.69,.055);
+    const vec3 aqua=vec3(.02,.94,.89);
+    const vec3 ink=vec3(.048,.008,.121);
+    vec3 act=expression(bands,t);
+    float flex=min(1.02,.88*motion+.59*act.y+.13*act.x);
+    float breathe=.024*motion*sin(t*2.)+.061*act.x;
+    vec2 uv=(b-vec2(0,.647))/vec2(.467+breathe,.392+.35*breathe);
+    float mantle=(length(uv)-1.)*.41;
+    float orbit=length(eye);
+    float head=softUnion(mantle,orbit-.224,.126);
+    head=softUnion(head,oval(b,vec2(0,.292),vec2(.355,.26)),.1);
+    // Liquid pigment wraps around a spiral on the mantle, then fans out
+    // into ridges between the eyes. The roots of the arms stay fixed.
+    vec2 q=vec2(uv.x*side,uv.y-.28);
+    float r=length(q);
+    float az=atan(q.y,q.x+.00001);
+    float current=az+6.6*r+.37*sin(4.*r-t)+.47*t;
+    float swirl=sin(current);
+    float curl=smoothstep(.37,.77,b.y);
+    float stream=24.*b.x+5.2*sin(4.*b.y+2.3*b.x)+.47*sin(2.*t);
+    float stroke=mix(sin(stream),swirl,curl);
+    float thread=mix(cos(stream*4.),cos(4.*current),curl);
+    float tint=.5+.5*sin(4.7*side*b.x-1.1*b.y+1.21*stroke+.66*sin(t));
+    vec3 hue=mix(aqua,pink,smoothstep(.24,.79,tint));
+    hue=mix(hue,blue,.33-.29*stroke);
+    hue=mix(hue,honey,smoothstep(.49,.97,stroke)*smoothstep(.48,.98,b.y));
+    float spiral=trace(swirl-.4,.11)*curl;
+    float pores=length(fract(vec2(8.*r,6.*az/6.2831853))-.5);
+    vec3 color=hue*(.53+.26*stroke+.127*thread);
+    float ridge=trace(head+.011,.015);
+    float irisRing=trace(orbit-.188,.012);
+    vec3 shine=hue*(.27+.09*thread)+honey*(.49*ridge+spiral*.77);
+    shine+=pearl*trace(pores,.232)*curl*(.43+.59*bands.z);
+    color=mix(color,ink,inside(orbit-.207,.019));
+    shine=mix(shine,honey*irisRing+.58*aqua*trace(orbit-.208,.01),inside(orbit-.219,.018));
+    float height=.21*dome(head,.35)+.016*stroke+.003*thread+.042*fall((orbit-.19)/.035);
+    Surface s=Surface(head,height,color,.38,shine);
+
+    if (b.x>1.54 || b.y>1.07) return s;
+    for (int i=0; i<4; ++i) {
+        if ((i==0 && (b.y<.025 || b.x>1.18)) || (i==1 && (b.y<-.12 || b.y>.64)) ||
+            (i==2 && (b.y>.45 || b.y<-.94 || b.x>1.23)) || (i==3 && (b.x>.64 || b.y>.41))) continue;
+        float k=float(i);
+        float strength=flex*(i==3?.55:1.0);
+        float phase=1.53*t+1.86*k+.36*side;
+        vec2 p=b-armDrift(b,phase,strength);
+        vec3 path=armPath(p,i);
+        float u=path.z;
+        float width=(i==2?.148:.111)*(1.0-.94*u)+.004;
+        width*=1.+.058*sin(17.*u-3.*t)+.13*bands.x;
+        float d=sqrt(path.x)-width;
+        if (d>.012) continue;
+        float across=path.y*sqrt(path.x)/width;
+        float roll=.5+.5*cos(8.4*u-phase+2.2*across);
+        vec3 dye=mix(blue,aqua,roll);
+        float underside=smoothstep(-.30,.40,across+.42*sin(7.5*u-2.*t+k));
+        if (i==2 || i==3) underside=1.-underside;
+        dye=mix(dye,pink,underside);
+        float stripe=sin(16.*across-14.*u+2.*sin(phase+7.*u));
+        float silk=trace(across-.55*sin(10.*u-t),.098);
+        vec3 pigment=dye*(.42+.23*sq(roll)+.13*stripe);
+        vec3 glint=dye*(.34+.16*stripe)+honey*.83*silk;
+        glint+=mix(aqua,pearl,.47)*trace(d+.006,.008)*.44;
+        // A winding double row of recessed suckers with raised pearl rims.
+        float pitch=(i==2?19.:14.)*u+11.*u*u;
+        float bank=across-.17*sin(8.*u-phase);
+        float row=step(0.,bank);
+        vec2 cup=vec2(fract(pitch+.5*row)-.5,(abs(bank)-.364)*1.12);
+        float circle=length(cup);
+        float show=band(u,.142,.74,.072)*(.14+.86*underside)*(i==0?.72:1.);
+        float ring=trace(circle-.257,.091)*show;
+        pigment=mix(pigment,ink,show*inside(circle-.235,.055));
+        glint*=1.-show*inside(circle-.21,.04);
+        glint+=mix(pearl,honey,.19+.12*sin(pitch))*ring*(1.04+.6*bands.z);
+        float z=.023+.57*sqrt(max(0.,width*width-path.x))+.011*ring;
+        float cover=inside(d,.006)*smoothstep(.015,.144,u)*smoothstep(.136,.207,orbit);
+        s.z=mix(s.z,z,cover);
+        s.color=mix(s.color,pigment,cover);
+        s.glow=mix(s.glow,glint,cover);
+        s.dist=min(s.dist,d);
+    }
+    // Pendant beads stretch from the arms and catch light at the bottom.
+    if (b.y<-.30 && b.x>.32 && b.x<1.19) {
+        float phase=1.53*t+3.72+.36*side;
+        for (int i=0;i<4;++i) {
             float k=float(i);
-            vec2 v=tilt(b-vec2(0.128+0.102*k,-0.151+0.006*k),-1.39+0.405*k);
-            float reach=0.88+0.028*k;
-            float u=sat(v.x/reach);
-            float flow=7.54*u-2.0*t+1.53*k;
-            float mid=0.056*sin(5.6*u+1.84*k)+u*(0.072+0.029*bands.y)*sin(flow);
-            float path=v.y-mid;
-            float width=0.144*(1.0-u)+0.009;
-            float tube=length(vec2(path,v.x-u*reach))-width;
-            if (tube<min(0.006,s.dist)) {
-                float across=path/width;
-                float along=10.0*u+2.5*u*u;
-                float cup=length(vec2((fract(along)-0.5)*0.081,path+0.34*width));
-                float size=0.030*(1.0-u)+0.005;
-                float ring=trace(cup-size,0.009);
-                float c=0.5+0.5*sin(5.0*u+k+t);
-                vec3 velvet=mix(vec3(0.22,0.035,0.52),vec3(0.85,0.086,0.28),c);
-                float depth=sqrt(max(0.0,width*width-path*path));
-                vec3 shine=brass*ring*0.85+irisBlue*trace(tube+0.01,0.012)*0.48;
-                shine+=mix(irisBlue,fire,c)*(0.18*fall(across)+0.36*trace(across-0.65,0.12));
-                float w=smoothstep(-0.04,0.145,v.x);
-                s.dist=min(s.dist,tube);
-                s.z=mix(s.z,depth+0.008*ring,w);
-                s.color=mix(s.color,velvet*(0.39+0.61*sat(across+0.77)),w);
-                s.glow=mix(s.glow,shine,w);
+            // Keep each bead attached to the same point on the lower curl.
+            vec2 anchor=cubicPoint(vec2(.957,-.417),vec2(.965,-.783),
+                                   vec2(.406,-.802),vec2(.443,-.464),.07+.196*k);
+            vec2 root=anchor+armDrift(anchor,phase,flex);
+            root=anchor+armDrift(root,phase,flex);
+            float h=root.y-b.y;
+            float len=.196+.072*cos(8.4*k+1.6*t)+.096*act.x;
+            // Shorten the thread gently as its bead approaches the matte.
+            len=softUnion(len,root.y+1.076,.066);
+            float width=.006+.012*fall((h-len)/.029);
+            float dist=length(vec2(b.x-root.x,h-clamp(h,0.,len)))-width;
+            if (dist<s.dist) {
+                vec3 paint=mix(pink,aqua,.5+.5*cos(k*4.1));
+                s=Surface(dist,.012,paint*.32,.08,paint*.57+pearl*.59*fall((h-len)/.017));
             }
         }
     }
+    float dropY=.003-.032*act.x;
+    float jewel=min(b.x+.43*abs(b.y-dropY)-.029,
+                    max(b.x-.005,abs(b.y-.087)-.088));
+    if (jewel<s.dist) s=Surface(jewel,.017,honey*.35,.2,honey*.78+pearl*.6*fall((b.y-dropY)/.022));
     return s;
 }
-
 
 // Coordinates in half-heights. The roots stay on the skull while the tips
 // trail the travelling gust, with shorter waves riding on the long locks.
@@ -1209,7 +1408,9 @@ vec4 renderCat(vec2 p, vec3 bands, vec2 accent, float blink, float drop,
 
     // Curved pinnae with a dark concha and a double luminous rim.
     float h = (m.y - 0.09) / 0.84;
-    float earX = m.x - 0.49 - 0.28*h;
+    vec3 act=expression(bands,t);
+    float perk=act.z+.33*act.y+.24*motion*sin(2.1*t+side*1.05);
+    float earX=m.x-.49-(.32-.166*perk)*h-.023*sin(h*5.1+side)*act.x;
     float ear = 0.33*(1.0-h) + 0.045*sin(3.14*h) - abs(earX)
               + 0.004*sin(83.0*m.y + 7.0*earX);
     ear = min(ear, h*0.42 + 0.10);
@@ -1262,18 +1463,25 @@ vec4 renderCat(vec2 p, vec3 bands, vec2 accent, float blink, float drop,
            +0.30*trace(diadem-0.031,0.008)*brow);
     fur+=mix(ice,rose,0.22)*(1.5*fall(jewel/0.041)+0.73*trace(jewel-0.063,0.008));
     fur+=pearl*fall(jewel/0.020);
+    // Short engraved sunbursts follow the angle and the beat of the crest.
+    vec2 crestUV=vec2(forehead.x,forehead.y*.56);
+    float flare=trace(sin(9.*atan(crestUV.x+.0001,crestUV.y)+1.8*act.y),.22);
+    fur+=gold*flare*band(length(crestUV),.096,.169,.014)*(.25+.75*act.z);
     float alpha = max(head,pinna);
     vec3 rgb = mix(earRGB*pinna, fur, head);
 
     // Chin, paired whisker pads and the bridge of the nose.
     vec2 b = vec2(abs(p.x),p.y);
-    float pad = length((b-vec2(0.17,-0.45))/vec2(0.242,0.172));
+    float pad = length((b-vec2(.17,-.45+.029*act.y))/vec2(.242,.172+.019*act.x));
     float chin = length((b-vec2(0.0,-0.57))/vec2(0.235,0.16));
     float bridge = smoothstep(0.0,0.10,0.19 - abs(b.x) + 0.08*b.y)
                  * smoothstep(-0.41,-0.29,b.y) * (1.0-smoothstep(-0.12,0.32,b.y));
     rgb = mix(rgb, ice*(0.27+0.13*sin(72.0*b.x+2.0*sin(13.0*b.y))+0.09*cos(163.0*b.x+9.0*b.y)),bridge);
     rgb = mix(rgb,vec3(0.14,0.07,0.24)+0.28*ice*silk,1.0-smoothstep(0.76,1.12,chin));
-    float lip = b.y + 0.535 + 0.064*sin(10.3*b.x);
+    float lip = b.y+.535+.064*sin(10.3*b.x)-.056*act.y*smoothstep(.12,.33,b.x);
+    float gap=.068*act.x*(1.-smoothstep(.064,.247,b.x));
+    float parted=inside(abs(lip+.5*gap)-.5*gap,.007)*inside(b.x-.235,.021);
+    rgb=mix(rgb,vec3(.055,.002,.035)+rose*.74*fall((lip+gap)/.026)*fall(b.x/.123),parted);
     float muzzle = (1.0-smoothstep(0.80,1.23,pad))*smoothstep(-0.022,0.025,lip);
     vec3 cream = mix(vec3(0.48,0.82,1.0),vec3(1.0,0.74,0.46),smoothstep(-0.2,0.2,p.x));
     rgb = mix(rgb,cream*(0.68-0.41*pad+0.09*strand+0.09*silk+0.12*hairs),muzzle);
@@ -1294,14 +1502,15 @@ vec4 renderCat(vec2 p, vec3 bands, vec2 accent, float blink, float drop,
     float contour = length(vec2(e.x,(e.y-0.25*e.x)*1.54));
     rgb *= 0.13+0.87*smoothstep(0.219,0.329,contour);
     rgb += mix(ice,gold,0.5+0.5*side)*0.54*trace(contour-0.263,0.009);
-    rgb = setEye(rgb,e,vec2(0.236,0.188),side,0.25,0.821,bands,accent,blink,drop,progress,px);
+    float openness=.82+.166*act.z-.19*act.y+.053*act.x;
+    rgb=setEye(rgb,e,vec2(.236,.188),side,.25,openness,bands,accent,blink,drop,progress,px);
     // Long, tapered whiskers bend at the free end only.
     rgb *= alpha;
     for (int i=0; i<5; ++i) {
         float k = float(i);
         float u = (b.x - 0.15 - 0.025*sin(4.0*k))/(0.91+0.13*sin(2.0*k));
         float y = -0.415 - 0.029*k + (0.32-0.118*k)*u - 0.24*u*u
-                + u*u*gust*(0.032*wave+0.054*windDirection*side);
+                +u*u*(gust*(.032*wave+.054*windDirection*side)+.107*perk-.069*act.x);
         float line = 1.0-smoothstep(0.0,px*1.6+0.003*(1.0-u),abs(b.y-y));
         line *= smoothstep(0.0,0.16,u)*(1.0-smoothstep(0.74,1.0,u));
         rgb = mix(rgb,mix(ice,pearl,0.81),line);
@@ -1322,9 +1531,9 @@ vec4 renderFace(vec2 p,vec3 bands,vec2 accent,float blink,float drop,
     float slope=0.265;
     float openness=0.493;
     if (faceType==0) { center=vec2(0.434,0.265); axes=vec2(0.229,0.228); slope=0.18; openness=0.98; }
-    if (faceType==3) { center=vec2(0.452,0.143); axes=vec2(0.228,0.187); slope=0.38; openness=0.79; }
-    if (faceType==4) { center=vec2(0.33,0.042); axes=vec2(0.194,0.156); slope=-0.064; openness=0.73; }
-    if (faceType==5) { center=vec2(0.446,0.032); axes=vec2(0.211,0.19); slope=0.19; openness=0.85; }
+    if (faceType==3) { center=vec2(.451,.072); axes=vec2(.178,.182); slope=.0; openness=1.; }
+    if (faceType==4) { center=vec2(0.33,0.042); axes=vec2(0.194,0.156); slope=-0.064; openness=.73+.12*expression(bands,TIME*1.04719755).z-.10*bands.y; }
+    if (faceType==5) { center=vec2(.265,.332); axes=vec2(.146,.154); slope=.04; openness=1.02; }
     center.x+=0.148*(eyeSeparation-0.494);
     vec2 local = b-center;
     float t=TIME*1.04719755;
@@ -1333,16 +1542,18 @@ vec4 renderFace(vec2 p,vec3 bands,vec2 accent,float blink,float drop,
         face=renderCat(p,bands,accent,blink,drop,progress,px);
     } else {
         Surface surface;
+        float paint=1.;
         if (faceType==0) surface=abyss(p,b,local,bands,t);
-        else if (faceType==3) surface=viper(p,b,local,bands,t);
+        else if (faceType==3) surface=axolotl(b,local,expression(bands,t),side,t,paint);
         else if (faceType==4) surface=oracle(p,b,local,bands,t);
-        else surface=nautilus(b,local,bands,t);
+        else surface=octopus(b,local,bands,t,side);
         vec3 rgb=illuminate(surface,p,bands,px);
         float alpha=inside(surface.dist,px);
-        if (alpha>0.0) {
+        if (alpha>0.0 && paint>0.0) {
             float detail=0.42+0.48*sat(dot(surface.glow,vec3(0.54)))+0.10*sin(35.0*surface.z);
             vec4 bloom=kickPattern(b,length(b)-0.062*surface.z*alpha,bands,px);
-            rgb=glaze(rgb,bloom*smoothstep(0.04,0.28,length(rgb)),detail);
+            float strength=faceType==5?.48+.52*smoothstep(.20,.62,b.y):1.;
+            rgb=glaze(rgb,bloom*strength*smoothstep(.04,.28,length(rgb)),detail);
         }
         rgb=setEye(rgb,local,axes,side,slope,openness,bands,accent,blink,drop,progress,px);
         face=vec4(clamp(rgb,0.0,1.0)*alpha,alpha);
@@ -1359,7 +1570,10 @@ vec4 renderFace(vec2 p,vec3 bands,vec2 accent,float blink,float drop,
     }
     float spacing = faceType==1 ? 0.78 : 0.62;
     float fade = smoothstep(spacing-0.09,spacing+0.40,length(b*vec2(1.0,0.72)));
-    return face+wings*ornaments*(1.0-face.a)*(0.16+0.84*fade);
+    if (faceType==5) fade*=smoothstep(.84,1.54,b.x);
+    if (faceType==3) fade*=smoothstep(1.08,1.69,b.x);
+    float opacity=(faceType==5 || faceType==3)?0.018:0.16;
+    return face+wings*ornaments*(1.0-face.a)*mix(opacity,1.0,fade);
 }
 
 
